@@ -1,0 +1,44 @@
+[
+  {
+    "name": "OpenStreetMap",
+    "category": "خرائط",
+    "organization": "OpenStreetMap",
+    "url": "https://www.openstreetmap.org",
+    "email": "info@osm.org"
+  },
+  {
+    "name": "الهيئة العامة للإحصاء",
+    "category": "إحصاء",
+    "organization": "الهيئة العامة للإحصاء",
+    "url": "https://stats.gov.sa",
+    "email": "gwnoreply@stats.gov.sa"
+  },
+  {
+    "name": "هيئة تطوير المدينة المنورة",
+    "category": "تخطيط عمراني",
+    "organization": "MDA",
+    "url": "https://mda.gov.sa",
+    "email": "info@mda.gov.sa"
+  },
+  {
+    "name": "المركز الوطني للأرصاد",
+    "category": "طقس",
+    "organization": "NCM",
+    "url": "https://ncm.gov.sa",
+    "email": "midc1@ncm.gov.sa"
+  },
+  {
+    "name": "هيئة المساحة الجيومكانية",
+    "category": "خرائط",
+    "organization": "GEOSA",
+    "url": "https://geosa.gov.sa",
+    "email": "ngc@geosa.gov.sa"
+  },
+  {
+    "name": "هيئة المساحة الجيولوجية السعودية",
+    "category": "جيولوجيا",
+    "organization": "SGS",
+    "url": "https://sgs.gov.sa",
+    "email": "sgs@sgs.gov.sa"
+  }
+]

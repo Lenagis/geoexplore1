@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title> بوابة مصادر البيانات | GEO Explore</title>
+<link rel="stylesheet" href="css/styles.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin:0; font-family:"Cairo", sans-serif;
+    background:linear-gradient(160deg,#0b0f19,#161c2e);
+    color:#f5f7ff;
+  }
+  header {
+    text-align:center; padding:30px 15px;
+    background:rgba(22,28,46,0.95); position:sticky; top:0; z-index:10;
+    box-shadow:0 4px 15px rgba(0,0,0,.5);
+  }
+  header h1 {
+    margin:0; font-size:2rem; font-weight:900;
+    background:linear-gradient(135deg,#1ea0ff,#6b4dff);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .search-box { margin:20px auto; text-align:center; }
+  .search-box input {
+    width:70%; max-width:500px; padding:12px;
+    border-radius:30px; border:none; outline:none;
+    font-size:1rem; background:#1c2339; color:#fff;
+    box-shadow:inset 0 0 8px rgba(0,0,0,.3);
+    transition:.3s;
+  }
+  .search-box input:focus { background:#232b45; }
+  section { padding:30px 20px; max-width:1000px; margin:auto; }
+  h2 {
+    margin:30px 0 15px; font-size:1.3rem; color:#8fa3d2;
+    border-right:4px solid #1ea0ff; padding-right:10px;
+  }
+  .result {
+    background:rgba(255,255,255,0.05);
+    margin-bottom:14px; border-radius:12px;
+    padding:18px; display:flex; justify-content:space-between; align-items:center;
+    border:1px solid rgba(255,255,255,0.1);
+    transition:.3s ease; flex-wrap:wrap;
+  }
+  .result:hover {
+    transform:translateX(-5px);
+    border-color:#6b4dff;
+    box-shadow:0 6px 18px rgba(0,0,0,.4);
+  }
+  .result h3 { margin:0 0 6px; font-size:1.1rem; font-weight:700; }
+  .desc { font-size:0.9rem; color:#a9b2c9; margin:0 0 10px; max-width:70%; }
+  .btn {
+    padding:8px 18px; border-radius:20px;
+    background:linear-gradient(135deg,#1ea0ff,#6b4dff);
+    color:#fff; font-weight:700; text-decoration:none;
+    transition:.2s; margin-top:5px;
+  }
+  .btn:hover { opacity:.85; transform:scale(1.05); }
+  footer {
+    text-align:center; padding:20px; font-size:.9rem;
+    color:#a9b2c9; border-top:1px solid rgba(255,255,255,0.1);
+    margin-top:40px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>مصادر البيانات المفتوحة</h1>
+  <div class="search-box">
+    <input id="searchInput" type="text" placeholder=" ابحث عن الجهة أو المنصة...">
+  </div>
+</header>
+
+<section id="results">
+
+  <h2>🇸🇦 البيانات الحكومية</h2>
+
+  <div class="result">
+    <div>
+      <h3>وزارة الشؤون البلدية والقروية والإسكان</h3>
+      <p class="desc">بوابة البيانات الحضرية والخدمات البلدية الرسمية.</p>
+    </div>
+    <a class="btn" target="_blank" href="https://momrah.gov.sa/opendata">استكشف →</a>
+  </div>
+
+  <div class="result">
+    <div>
+      <h3>الهيئة العامة للإحصاء (GASTAT)</h3>
+      <p class="desc">المصدر الرسمي للإحصاءات السكانية والاقتصادية.</p>
+    </div>
+    <a class="btn" target="_blank" href="https://stats.gov.sa/ar/request-statistical-information">استكشف →</a>
+  </div>
+
+  <div class="result">
+    <div>
+      <h3>المركز الوطني للأرصاد (NCM)</h3>
+      <p class="desc">بيانات مناخية وخرائط الأرصاد الجوية في السعودية.</p>
+    </div>
+    <a class="btn" target="_blank" href="https://beta.ncm.gov.sa/ar/services/request-services">استكشف →</a>
+  </div>
+
+  <div class="result">
+    <div>
+      <h3>هيئة المساحة الجيومكانية</h3>
+      <p class="desc">خرائط جيومكانية وبيانات مكانية رسمية.</p>
+    </div>
+    <a class="btn" target="_blank" href="https://geoportal.geosa.gov.sa">استكشف →</a>
+  </div>
+
+  <div class="result">
+    <div>
+      <h3>هيئة المساحة الجيولوجية السعودية</h3>
+      <p class="desc">بيانات جيولوجية وصخور ومعادن ومخاطر طبيعية.</p>
+    </div>
+    <a class="btn" target="_blank" href="https://sgs.gov.sa/services/%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%88%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D8%B1%D9%82%D9%85%D9%8A%D8%A9/types">استكشف →</a>
+  </div>
+
+  <div class="result">
+    <div>
+      <h3>مدينة الملك عبدالعزيز للعلوم والتقنية (KACST)</h3>
+      <p class="desc">مختبر الاستشعار عن بعد ونظم المعلومات الجغرافية.</p>
+    </div>
+    <a class="btn" target="_blank" href="https://kacst.gov.sa/service-details/remote-sensing-gis-lab">استكشف →</a>
+  </div>
+
+  <h2>بيانات عالمية / مجتمعية</h2>
+
+  <div class="result">
+    <div>
+      <h3>OpenStreetMap (OSM)</h3>
+      <p class="desc">خرائط مفتوحة المصدر يمكن تعديلها من قبل الجميع.</p>
+    </div>
+    <a class="btn" target="_blank" href="https://planet.openstreetmap.org/">استكشف →</a>
+  </div>
+
+  <div class="result">
+    <div>
+      <h3>Google Earth Engine</h3>
+      <p class="desc">مكتبة ضخمة لصور الأقمار الصناعية والتحليلات البيئية.</p>
+    </div>
+    <a class="btn" target="_blank" href="https://developers.google.com/earth-engine/datasets">استكشف →</a>
+  </div>
+
+  <div class="result">
+    <div>
+      <h3>NASA Earthdata</h3>
+      <p class="desc">بيانات المناخ، الغلاف الجوي، والمحيطات من وكالة ناسا.</p>
+    </div>
+    <a class="btn" target="_blank" href="https://search.earthdata.nasa.gov">استكشف →</a>
+  </div>
+
+  <div class="result">
+    <div>
+      <h3>Copernicus Data Space (ESA)</h3>
+      <p class="desc">بيانات برنامج كوبرنيكوس الأوروبي للاستشعار عن بعد.</p>
+    </div>
+    <a class="btn" target="_blank" href="https://dataspace.copernicus.eu">استكشف →</a>
+  </div>
+
+  <div class="result">
+    <div>
+      <h3>WorldPop</h3>
+      <p class="desc">خرائط التوزيع السكاني عالية الدقة.</p>
+    </div>
+    <a class="btn" target="_blank" href="https://www.worldpop.org/">استكشف →</a>
+  </div>
+
+  <div class="result">
+    <div>
+      <h3>World Bank Open Data</h3>
+      <p class="desc">مؤشرات اقتصادية وتنموية من البنك الدولي.</p>
+    </div>
+    <a class="btn" target="_blank" href="https://data.worldbank.org/">استكشف →</a>
+  </div>
+
+</section>
+
+<footer>
+  © 2025 GEO Explore — جميع الحقوق محفوظة.
+</footer>
+
+<script>
+  const input = document.getElementById("searchInput");
+  const results = document.querySelectorAll(".result");
+  input.addEventListener("input", () => {
+    const q = input.value.toLowerCase();
+    results.forEach(r=>{
+      r.style.display = r.innerText.toLowerCase().includes(q) ? "flex" : "none";
+    });
+  });
+</script>
+</body>
+</html>

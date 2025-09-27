@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>البرمجة الجيومكانية | GEO Explore</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0b0f19; --bg-2:#10182c; --bg-3:#0f152a;
+    --fg:#f5f7ff; --muted:#a9b2c9; --line:#24314d;
+    --brand-1:#1ea0ff; --brand-2:#6b4dff;
+    --panel:#111a33; --panel-2:#0f172a;
+    --radius:14px; --wrap:1180px; --shadow:0 12px 40px rgba(0,0,0,.35);
+    --grad:linear-gradient(135deg,var(--brand-1),var(--brand-2));
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:"Cairo",system-ui; background:
+      radial-gradient(1100px 700px at 90% -10%, #6b4dff18, transparent 55%),
+      radial-gradient(900px 600px at 10% 110%, #1ea0ff12, transparent 60%),
+      var(--bg);
+    color:var(--fg); line-height:1.9; overflow-x:hidden;
+  }
+  a{color:#cfe3ff; text-decoration:none}
+  a:hover{opacity:.9}
+  .wrap{max-width:var(--wrap); margin:0 auto; padding:0 18px}
+
+  /* Header (موحد لكل الأقسام) */
+  .site-header{
+    position:sticky; top:0; z-index:100; backdrop-filter:blur(10px) saturate(140%);
+    background:linear-gradient(180deg, rgba(12,18,34,.92), rgba(12,18,34,.76));
+    border-bottom:1px solid #ffffff18;
+  }
+  .bar{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:900}
+  .dot{width:14px; height:14px; border-radius:50%; background:var(--grad)}
+  .name{font-size:1.25rem; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+    padding:10px 14px; border-radius:10px; border:1px solid var(--line);
+    background:#0f172a; color:#fff; font-weight:800; cursor:pointer;
+    transition:.2s ease;
+  }
+  .btn:hover{border-color:#7ea2ff}
+  .btn.primary{ background:var(--grad); border:none; color:#081321; box-shadow:var(--shadow) }
+
+  /* Hero */
+  .hero{padding:24px 0 8px}
+  .hero h1{margin:8px 0 6px; font-size:clamp(26px,3.6vw,42px)}
+  .lead{color:var(--muted); margin:0 0 8px}
+  .tools{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+  .search{flex:1 1 360px; display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--bg-2)}
+  .search input{all:unset; flex:1; color:#fff}
+  .rule{width:64px; height:2px; background:linear-gradient(90deg,var(--brand-1),transparent); margin:12px 0 16px}
+
+  /* Layout */
+  .grid{display:grid; grid-template-columns: 1.08fr .92fr; gap:14px}
+  @media (max-width:980px){ .grid{grid-template-columns:1fr} }
+  .panel{background:linear-gradient(180deg,#101a33cc,#0b1022cc); border:1px solid #ffffff18; border-radius:var(--radius); padding:14px; box-shadow:var(--shadow)}
+  .panel h3{margin:0 0 8px}
+  .muted{color:var(--muted)}
+
+  /* Details blocks */
+  details.unit{border:1px solid #ffffff20; border-radius:12px; background:#0f182d; overflow:hidden}
+  details.unit+details.unit{margin-top:10px}
+  details.unit summary{list-style:none; cursor:pointer; display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:12px 14px}
+  details.unit[open]{border-color:#7ea2ff55}
+  details .body{padding:0 14px 14px}
+  .stage{font-size:.85rem; padding:3px 8px; border:1px solid #2a3d66; border-radius:999px; color:#b7c9f0; background:#111b33}
+  .kv{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  @media (max-width:680px){ .kv{grid-template-columns:1fr} }
+  .note{border:1px dashed #2c3d66; padding:10px; border-radius:10px; background:#0e162c; color:#cfe3ff}
+
+  /* Code */
+  pre{
+    background:#0d1326; color:#e8edff; padding:12px; border:1px solid #1d2a4a; border-radius:10px; overflow:auto;
+    direction:ltr; text-align:left; line-height:1.6; font-size:.92rem;
+  }
+  code{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}
+
+  /* Tables / lists */
+  table{width:100%; border-collapse:collapse; border:1px solid #ffffff16; border-radius:10px; overflow:hidden}
+  th,td{padding:10px; border-bottom:1px solid #ffffff14; vertical-align:top}
+  th{background:#0f162a; text-align:right}
+  .list{margin:0; padding-inline-start:18px}
+  .chips{display:flex; gap:8px; flex-wrap:wrap}
+  .chip{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; border:1px solid #203055; background:#0f172a; color:#cfe3ff; font-size:.9rem}
+
+  /* Footer */
+  .footer{border-top:1px solid #ffffff18; margin-top:18px; padding:18px 0; text-align:center; color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- Header (موحّد) -->
+<div class="site-header">
+  <div class="wrap bar">
+    <div class="brand"><div class="dot"></div><div class="name">GEO Explore</div></div>
+    <div style="display:flex; gap:10px">
+      <a class="btn" href="index.html">رجوع للرئيسية</a>
+    </div>
+  </div>
+</div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="wrap">
+    <h1>البرمجة الجيومكانية</h1>
+    <p class="lead">مرجع عملي منظّم بالمستويات: من تهيئة البيئة والأدوات، إلى أتمتة التحليل ونشر الخرائط والخدمات. جميع الأقسام تشرح الفكرة ثم خطوات التنفيذ ثم أمثلة كود قصيرة وواضحة.</p>
+    <div class="tools" id="search">
+      <div class="search"><input id="q" placeholder="ابحث لحظيًا داخل الصفحة: ArcPy، GeoPandas، Leaflet، PostGIS…" /></div>
+      <button id="clear" class="btn">مسح</button>
+      <div class="chips">
+        <span class="chip">Python</span>
+        <span class="chip">JavaScript</span>
+        <span class="chip">PostGIS</span>
+        <span class="chip">GeoServer</span>
+        <span class="chip">Automation</span>
+        <span class="chip">Deep Learning</span>
+      </div>
+    </div>
+    <div class="rule"></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="grid">
+
+    <!-- عمود 1 -->
+    <div class="col">
+
+      <div class="panel">
+        <h3>المستوى 1 — بايثون داخل بيئة نظم المعلومات</h3>
+        <p class="muted">الهدف: تجهيز بايثون، قراءة بيانات شبكية/خطية، تنفيذ عمليات شائعة، وتصدير النتائج.</p>
+
+        <details class="unit" open>
+          <summary><span class="stage">تهيئة</span><b>إنشاء بيئة عمل وتثبيت الحزم</b><span>›</span></summary>
+          <div class="body">
+            <div class="kv">
+              <div class="note">
+                يوصى باستخدام Conda/Miniconda. الفكرة: بيئة منفصلة لكل مشروع لتجنّب تعارض الإصدارات.
+              </div>
+              <div>
+                <pre><code># إنشاء بيئة
+conda create -n gis python=3.11 -y
+conda activate gis
+
+# حزم شائعة
+conda install -c conda-forge geopandas pyogrio rtree shapely fiona -y
+conda install -c conda-forge rasterio rioxarray xarray -y
+pip install matplotlib contextily rich tqdm</code></pre>
+              </div>
+            </div>
+            <p class="muted">ملاحظة: على Windows، تأكد من تثبيت <b>Microsoft C++ Build Tools</b> عند الحاجة لبعض الحزم.</p>
+          </div>
+        </details>
+
+        <details class="unit">
+          <summary><span class="stage">قراءة/كتابة</span><b>GeoPandas: قراءة ملفات شبكية/خطية</b><span>›</span></summary>
+          <div class="body">
+            <div class="kv">
+              <div>
+                <p>قراءة ملفات GeoPackage/GeoJSON/Shapefile، إصلاح CRS، حفظ نسخة نظيفة.</p>
+                <pre><code>import geopandas as gpd
+
+gdf = gpd.read_file("data/roads.gpkg", layer="primary_roads")
+print(gdf.crs)   # افحص نظام الإحداثيات
+
+# تعريف CRS إذا كان مفقودًا
+if gdf.crs is None:
+    gdf.set_crs(epsg=4326, inplace=True)
+
+# تحويل مسقط إلى متري (UTM مثال)
+gdf_m = gdf.to_crs(epsg=32638)
+
+# حفظ
+gdf_m.to_file("out/roads_clean.gpkg", layer="primary_roads", driver="GPKG")</code></pre>
+              </div>
+              <div>
+                <p>قص طبقة على مضلع حدود، ثم تبسيط شكل هندسي لتخفيف الحجم.</p>
+                <pre><code>study = gpd.read_file("data/study_boundary.geojson").to_crs(gdf_m.crs)
+clipped = gpd.clip(gdf_m, study)
+
+# تبسيط الشكل (يلزم CRS متري)
+simple = clipped.copy()
+simple["geometry"] = simple.geometry.simplify(tolerance=5)
+
+simple.to_file("out/roads_clipped_simple.gpkg",
+               layer="roads", driver="GPKG")</code></pre>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="unit">
+          <summary><span class="stage">راستر</span><b>Rasterio/RioXarray: قراءة راستر شبكي وحساب مشتقات</b><span>›</span></summary>
+          <div class="body">
+            <div class="kv">
+              <div>
+                <p>فتح GeoTIFF شبكي وحساب إحصاءات سريعة.</p>
+                <pre><code>import rasterio
+from rasterio.plot import reshape_as_raster
+import numpy as np
+
+with rasterio.open("data/dem.tif") as src:
+    dem = src.read(1)
+    profile = src.profile
+    print(profile["crs"], profile["transform"])
+    print(np.nanmin(dem), np.nanmax(dem))</code></pre>
+              </div>
+              <div>
+                <p>باستخدام rioxarray لاشتقاق انحدار تقريبي.</p>
+                <pre><code>import rioxarray as rxr
+import numpy as np
+
+dem = rxr.open_rasterio("data/dem.tif").squeeze()
+# تدرجات تقريبية (متر/بكسل)
+dx = dem.differentiate("x")
+dy = dem.differentiate("y")
+slope = np.degrees(np.arctan(np.hypot(dx, dy)))
+
+slope_da = dem.copy(data=slope)
+slope_da.rio.to_raster("out/slope_deg.tif")</code></pre>
+              </div>
+            </div>
+            <p class="note">إذا أردت مؤشرات طبيعية مثل NDVI لاحقًا، ستجد نموذجًا جاهزًا في قسم المؤشرات أدناه ضمن بايثون.</p>
+          </div>
+        </details>
+
+        <details class="unit">
+          <summary><span class="stage">ArcPy</span><b>تشغيل أدوات ArcGIS Pro عبر بايثون</b><span>›</span></summary>
+          <div class="body">
+            <p>ArcPy يعمل من بيئة ArcGIS Pro Python. مثال: قص طبقة، ثم Buffer، ثم حساب طول الطريق ضمن منطقة الدراسة.</p>
+            <pre><code>import arcpy
+arcpy.env.overwriteOutput = True
+
+study = r"C:\gis\study.gdb\boundary"
+roads = r"C:\gis\data.gdb\roads"
+out_gdb = r"C:\gis\out.gdb"
+
+clip_out = arcpy.analysis.Clip(roads, study, f"{out_gdb}\\roads_clip")
+buf_out  = arcpy.analysis.Buffer(clip_out, f"{out_gdb}\\roads_buf_50m", "50 Meters")
+
+arcpy.management.AddField(clip_out, "len_m", "DOUBLE")
+arcpy.management.CalculateGeometryAttributes(clip_out,
+    [["len_m","LENGTH_GEODESIC"]], length_unit="METERS")
+print("done.")</code></pre>
+            <p class="muted">نصيحة: احفظ التسلسل كـ ModelBuilder ثم صدّره ككود بايثون لتوثيق خطوات التحليل.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <h3>المستوى 2 — جافاسكربت لخرائط الويب (Leaflet و ArcGIS JS)</h3>
+        <p class="muted">الهدف: بناء خريطة ويب قابلة للتضمين، إضافة طبقات أساسية، وإظهار بيانات GeoJSON، وتحكمات أساسية.</p>
+
+        <details class="unit" open>
+          <summary><span class="stage">Leaflet</span><b>خريطة أساس + طبقة GeoJSON</b><span>›</span></summary>
+          <div class="body">
+            <div class="kv">
+              <div>
+                <p>HTML بسيط مع Leaflet CDN. احفظ كملف مستقل لتجربة الفكرة.</p>
+                <pre><code>&lt;link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"&gt;
+&lt;div id="map" style="height:400px"&gt;&lt;/div&gt;
+&lt;script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const map = L.map('map').setView([24.7,46.7], 6);
+  const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {attribution:'OSM'}).addTo(map);
+  fetch('data/points.geojson').then(r=>r.json()).then(g=>{
+    L.geoJSON(g,{
+      pointToLayer:(f,latlng)=>L.circleMarker(latlng,{radius:6,fillColor:"#6b4dff",color:"#89aaff",weight:1,fillOpacity:.9}),
+      onEachFeature:(f,layer)=>layer.bindPopup(f.properties.name||"")
+    }).addTo(map);
+  });
+&lt;/script&gt;</code></pre>
+              </div>
+              <div>
+                <p>تبديل الطبقات الأساسية والتحكم في العرض.</p>
+                <pre><code>const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  {attribution:'Esri'});
+const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+  {attribution:'OpenTopo'});
+
+const base = {"OSM":osm, "Imagery":imagery, "Topo":topo};
+L.control.layers(base, null, {position:'topright'}).addTo(map);</code></pre>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="unit">
+          <summary><span class="stage">ArcGIS JS</span><b>خدمة FeatureLayer وإظهارها</b><span>›</span></summary>
+          <div class="body">
+            <p>مقتطف موجز لاستخدام ArcGIS Maps SDK for JS (نسخة 4.x).</p>
+            <pre><code>&lt;link rel="stylesheet" href="https://js.arcgis.com/4.29/esri/themes/light/main.css"&gt;
+&lt;div id="view" style="height:400px"&gt;&lt;/div&gt;
+&lt;script src="https://js.arcgis.com/4.29/"&gt;&lt;/script&gt;
+&lt;script&gt;
+require(["esri/Map","esri/views/MapView","esri/layers/FeatureLayer"],(Map,MapView,FeatureLayer)=>{
+  const map = new Map({basemap:"streets-navigation-vector"});
+  const view = new MapView({container:"view", map, center:[46.7,24.7], zoom:6});
+  const fl = new FeatureLayer({url:"YOUR/FeatureServer/0"});
+  map.add(fl);
+});
+&lt;/script&gt;</code></pre>
+            <p class="note">يمكن ضبط الرموز والـ popups والفلترة من خصائص <code>FeatureLayer</code>.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <h3>المستوى 3 — أتمتة التقارير والخرائط</h3>
+        <p class="muted">الهدف: تنفيذ سلسلة مهام تلقائيًا، توليد خرائط وصور وملفات نهائية في مجلد واحد.</p>
+
+        <details class="unit" open>
+          <summary><span class="stage">وظائف</span><b>بايثون: مهام دورية وتوليد صور</b><span>›</span></summary>
+          <div class="body">
+            <p>نموذج سكربت: يقرأ طبقة، يحسب طول الطرق لكل حي، يصدّر CSV وصورة بسيطة.</p>
+            <pre><code>import geopandas as gpd
+import matplotlib.pyplot as plt
+
+districts = gpd.read_file("data/districts.gpkg").to_crs(epsg=32638)
+roads     = gpd.read_file("data/roads.gpkg").to_crs(districts.crs)
+
+length = roads.length.groupby(roads.sindex.query_bulk(districts.geometry, predicate="intersects")[1]).sum()
+districts["roads_km"] = (length.reindex(range(len(districts))).fillna(0) / 1000).values
+
+districts[["name","roads_km"]].to_csv("out/roads_by_district.csv", index=False)
+
+ax = districts.plot(column="roads_km", cmap="viridis", legend=True, figsize=(6,6))
+plt.tight_layout(); plt.savefig("out/roads_map.png", dpi=180)</code></pre>
+            <p class="muted">شغّليه يدويًا، أو عبر جدولة النظام (Task Scheduler/cron) لتنفيذ يومي/أسبوعي.</p>
+          </div>
+        </details>
+      </div>
+
+    </div>
+
+    <!-- عمود 2 -->
+    <div class="col">
+
+      <div class="panel">
+        <h3>المستوى 4 — PostGIS (قواعد البيانات المكانية)</h3>
+        <p class="muted">الهدف: إنشاء قاعدة مكانية، استيراد بيانات، فهارس مكانية، استعلامات شائعة وأداء جيد.</p>
+
+        <details class="unit" open>
+          <summary><span class="stage">تهيئة</span><b>إنشاء قاعدة وتفعيل PostGIS</b><span>›</span></summary>
+          <div class="body">
+            <div class="kv">
+              <div>
+                <p>أوامر psql أولية:</p>
+                <pre><code>CREATE DATABASE gisdb;
+\c gisdb;
+CREATE EXTENSION postgis;
+-- تحقق
+SELECT postgis_full_version();</code></pre>
+              </div>
+              <div>
+                <p>استيراد Shapefile/GeoJSON عبر ogr2ogr:</p>
+                <pre><code>ogr2ogr -f "PostgreSQL" PG:"dbname=gisdb user=postgres password=*" \
+  roads.shp -nln public.roads -nlt PROMOTE_TO_MULTI -lco GEOMETRY_NAME=geom -lco FID=gid -overwrite</code></pre>
+              </div>
+            </div>
+            <p class="note">يفضل التخزين بـ SRID مناسب (UTM لمنطقتك) لسهولة القياسات بالأمتار.</p>
+          </div>
+        </details>
+
+        <details class="unit">
+          <summary><span class="stage">أداء</span><b>فهارس مكانية واستعلامات</b><span>›</span></summary>
+          <div class="body">
+            <div class="kv">
+              <div>
+                <p>إنشاء فهرس GiST:</p>
+                <pre><code>CREATE INDEX idx_roads_geom ON public.roads USING GIST(geom);</code></pre>
+                <p>تقطيع المسار حسب حدود الدراسة:</p>
+                <pre><code>CREATE TABLE roads_clip AS
+SELECT r.*
+FROM public.roads r
+JOIN public.boundary b
+ON ST_Intersects(r.geom, b.geom);</code></pre>
+              </div>
+              <div>
+                <p>أطوال الطرق داخل كل حي:</p>
+                <pre><code>SELECT d.id, d.name,
+       SUM(ST_Length(ST_Intersection(r.geom, d.geom)))/1000 AS km_len
+FROM districts d
+JOIN roads r
+  ON ST_Intersects(r.geom, d.geom)
+GROUP BY d.id, d.name
+ORDER BY km_len DESC;</code></pre>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="unit">
+          <summary><span class="stage">تحليل</span><b>أمثلة سريعة إضافية</b><span>›</span></summary>
+          <div class="body">
+            <table>
+              <thead><tr><th>المهمة</th><th>الاستعلام</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>أقرب طريق لنقطة</td>
+                  <td><pre><code>SELECT r.*
+FROM roads r
+ORDER BY r.geom <-> ST_SetSRID(ST_MakePoint(46.7,24.7),4326)
+LIMIT 1;</code></pre></td>
+                </tr>
+                <tr>
+                  <td>مضلعات التغطية لمسافات 5/10 دقائق (بافتراض سرعة)</td>
+                  <td><pre><code>-- يحتاج شبكة طرق وحقول سرعة/زمن. عادة يتم عبر pgRouting أو أدوات خارجية.</code></pre></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <h3>المستوى 5 — GeoServer ونشر WMS/WFS</h3>
+        <p class="muted">الهدف: نشر طبقاتك كخدمات خرائط قياسية وربطها بتطبيقات الويب.</p>
+
+        <details class="unit" open>
+          <summary><span class="stage">نشر</span><b>خطوات أساسية</b><span>›</span></summary>
+          <div class="body">
+            <ol class="list">
+              <li>تثبيت GeoServer (يفضل الإصدار المتوافق مع JRE حديث).</li>
+              <li>إضافة Store من نوع PostGIS وربطه بقاعدة <code>gisdb</code>.</li>
+              <li>إنشاء Layer لكل جدول مكاني وتعيين SRS صحيح.</li>
+              <li>اختبار WMS/WFS من تبويب Preview.</li>
+            </ol>
+            <p class="note">عند الاستهلاك من JavaScript، استخدمي عناوين WMS/WFS/WMTS الرسمية وقيود CORS حسب المضيف.</p>
+          </div>
+        </details>
+
+        <details class="unit">
+          <summary><span class="stage">أسلوب</span><b>نمط بسيط SLD لخطوط</b><span>›</span></summary>
+          <div class="body">
+            <pre><code>&lt;sld:StyledLayerDescriptor version="1.0.0"
+ xmlns:sld="http://www.opengis.net/sld" xmlns:ogc="http://www.opengis.net/ogc"&gt;
+  &lt;sld:NamedLayer&gt;
+    &lt;sld:Name&gt;roads&lt;/sld:Name&gt;
+    &lt;sld:UserStyle&gt;
+      &lt;sld:FeatureTypeStyle&gt;
+        &lt;sld:Rule&gt;
+          &lt;sld:LineSymbolizer&gt;
+            &lt;sld:Stroke&gt;
+              &lt;sld:CssParameter name="stroke"&gt;#6b4dff&lt;/sld:CssParameter&gt;
+              &lt;sld:CssParameter name="stroke-width"&gt;1.5&lt;/sld:CssParameter&gt;
+            &lt;/sld:Stroke&gt;
+          &lt;/sld:LineSymbolizer&gt;
+        &lt;/sld:Rule&gt;
+      &lt;/sld:FeatureTypeStyle&gt;
+    &lt;/sld:UserStyle&gt;
+  &lt;/sld:NamedLayer&gt;
+&lt;/sld:StyledLayerDescriptor&gt;</code></pre>
+          </div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <h3>المستوى 6 — التعلم العميق مع الصور الفضائية (مقدمة عملية)</h3>
+        <p class="muted">الهدف: فهم سلسلة العمل: إعداد البيانات، تجزئة الصور إلى مربعات، تقسيم تدريب/تحقق، تدريب نموذج بسيط للتقسيم الدلالي.</p>
+
+        <details class="unit" open>
+          <summary><span class="stage">إعداد</span><b>تقطيع بيانات شبكية إلى مربعات</b><span>›</span></summary>
+          <div class="body">
+            <pre><code>import rasterio
+from rasterio.windows import Window
+from pathlib import Path
+import numpy as np
+
+src_path = "data/imagery.tif"
+out_dir  = Path("out/tiles"); out_dir.mkdir(parents=True, exist_ok=True)
+
+tile = 512
+with rasterio.open(src_path) as src:
+    for r in range(0, src.height, tile):
+        for c in range(0, src.width, tile):
+            w = Window(c, r, min(tile, src.width-c), min(tile, src.height-r))
+            arr = src.read(window=w)
+            if arr.size == 0: continue
+            profile = src.profile
+            profile.update({"height":arr.shape[1], "width":arr.shape[2],
+                            "transform": rasterio.windows.transform(w, src.transform)})
+            out = out_dir / f"tile_{r}_{c}.tif"
+            with rasterio.open(out, "w", **profile) as dst:
+                dst.write(arr)</code></pre>
+            <p class="muted">بعدها استخدم أداة تعليم (Labeling) لرسم الأقنعة، ثم قسم إلى train/val.</p>
+          </div>
+        </details>
+
+        <details class="unit">
+          <summary><span class="stage">تدريب</span><b>هيكل مختصر للتدريب بـ PyTorch</b><span>›</span></summary>
+          <div class="body">
+            <pre><code># ملاحظة: هذا مخطط هيكلي مبسط (ليس جاهزًا للإنتاج)
+import torch, torch.nn as nn, torch.optim as optim
+
+class MiniUNet(nn.Module):
+    def _init(self): super().init_()
+    # طبقات مختصرة جداً للعرض فقط
+
+# dataset/dataloader لقراءة المربعات (X: صور، y: أقنعة)
+# loop: train for N epochs, save best model
+
+# الحفظ:
+# torch.save(model.state_dict(), "out/model.pt")</code></pre>
+            <p class="note">في المشاريع الفعلية يُفضّل استخدام مكتبات جاهزة لـ Remote Sensing مثل <b>torchgeo</b> أو <b>segmentation-models-pytorch</b> مع ضبط Augmentations ومقاييس التقييم.</p>
+          </div>
+        </details>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:14px">
+    <h3>ملحق — وصفات جاهزة مختصرة</h3>
+    <details class="unit" open>
+      <summary><span class="stage">Python</span><b>NDVI من مشاهد شبكية متعددة</b><span>›</span></summary>
+      <div class="body">
+        <pre><code>import rasterio
+import numpy as np
+
+with rasterio.open("data/S2_B08.tif") as nir, rasterio.open("data/S2_B04.tif") as red:
+    N = nir.read(1).astype("float32")
+    R = red.read(1).astype("float32")
+    ndvi = (N - R) / (N + R + 1e-6)
+    profile = nir.profile; profile.update(dtype="float32")
+    with rasterio.open("out/ndvi.tif","w",**profile) as dst:
+        dst.write(ndvi, 1)</code></pre>
+      </div>
+    </details>
+
+    <details class="unit">
+      <summary><span class="stage">Leaflet</span><b>تحميل WMS من GeoServer</b><span>›</span></summary>
+      <div class="body">
+        <pre><code>const wms = L.tileLayer.wms("https://your-geoserver/geoserver/wms",{
+  layers:"workspace:roads",
+  format:"image/png",
+  transparent:true
+}).addTo(map);</code></pre>
+      </div>
+    </details>
+
+    <details class="unit">
+      <summary><span class="stage">PostGIS</span><b>مراكز ثقل المضلعات</b><span>›</span></summary>
+      <div class="body">
+        <pre><code>SELECT id, ST_PointOnSurface(geom) AS label_pt
+INTO labels
+FROM parcels;</code></pre>
+      </div>
+    </details>
+  </div>
+</section>
+
+<div class="footer">© 2025 GEO Explore — صفحة البرمجة الجيومكانية.</div>
+
+<script>
+  // بحث لحظي داخل الصفحة
+  const q = document.getElementById('q');
+  const clear = document.getElementById('clear');
+  function filter(val){
+    const v = (val||'').trim().toLowerCase();
+    const scope = document.querySelectorAll('.panel, details.unit, pre, .note, table, li, p, h3');
+    scope.forEach(el=>{
+      const txt = el.innerText.toLowerCase();
+      el.style.display = txt.includes(v) ? '' : 'none';
+    });
+    // لا تُخْفِ العناوين الرئيسة/الهيدر
+    document.querySelectorAll('.site-header, .hero, .footer').forEach(el=>el.style.display='');
+    // أعيدي إظهار details إذا كان الملخص فقط ظاهر
+    document.querySelectorAll('details.unit').forEach(d=>{
+      // إن كان الملخص مخفي والجسم ظاهر، اضبطيه
+      const sum = d.querySelector('summary');
+      if (sum && sum.style.display === 'none') sum.style.display = '';
+      // إن كان أي طفل داخله مطابقًا، أعرض details كامل
+      const anyShown = [...d.querySelectorAll('*')].some(c => c.style.display !== 'none');
+      d.style.display = anyShown ? '' : 'none';
+    });
+  }
+  q.addEventListener('input', e=>filter(e.target.value));
+  clear.addEventListener('click', ()=>{ q.value=''; filter(''); });
+
+  // فتح أول كتلة بكل لوحة لسهولة البداية (إن لم تكن مفتوحة)
+  document.querySelectorAll('.panel').forEach(panel=>{
+    const first = panel.querySelector('details.unit');
+    if(first && !first.open) first.open = true;
+  });
+  // أول ما يفتح الصفحة، خلي كل details مقفلة
+window.addEventListener('DOMContentLoaded', ()=>{
+  document.querySelectorAll('details.unit').forEach(d=>{
+    d.removeAttribute('open');
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>GEO Explore — مجالات نظم المعلومات الجغرافية</title>
+<link rel="stylesheet" href="css/styles.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root{
+    --bg-1:#0b0f19; --bg-2:#10172a; --bg-3:#0f1426;
+    --fg:#f5f7ff; --muted:#a9b2c9; --line:#23314d;
+    --brand-1:#1ea0ff; --brand-2:#6b4dff; --ok:#2fd39b; --warn:#ffd166;
+    --card:#121a32; --card-2:#0f182f; --shadow:0 18px 50px rgba(0,0,0,.35);
+    --radius:16px; --wrap:1200px;
+    --grad:linear-gradient(135deg,var(--brand-1),var(--brand-2));
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:"Cairo",system-ui; background:
+      radial-gradient(1200px 800px at 85% -10%, #6b4dff1a, transparent 60%),
+      radial-gradient(900px 700px at 10% 110%, #1ea0ff12, transparent 60%),
+      var(--bg-1);
+    color:var(--fg); line-height:1.85; overflow-x:hidden;
+  }
+  a{color:#bfe0ff; text-decoration:none}
+  a:hover{opacity:.9}
+  .wrap{max-width:var(--wrap); margin:0 auto; padding:0 22px}
+
+  /* Header */
+  .site-header{
+    position:sticky; top:0; z-index:60; backdrop-filter:saturate(140%) blur(10px);
+    background:linear-gradient(180deg, rgba(12,18,34,.92), rgba(12,18,34,.78));
+    border-bottom:1px solid #ffffff18;
+  }
+  .bar{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 0}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:900}
+  .dot{width:14px; height:14px; border-radius:50%; background:var(--grad)}
+  .name{font-size:1.25rem; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent}
+  .btn{display:inline-flex; align-items:center; gap:.6rem; padding:10px 14px; border-radius:10px; border:1px solid var(--line);
+       background:#0f172a; color:#fff; font-weight:800; cursor:pointer}
+  .btn.brand{border:none; background:var(--grad); color:#0b0f19; box-shadow:var(--shadow)}
+  .btn.ghost{background:#0e162c}
+  .btn.small{padding:7px 10px; font-weight:700; border-radius:8px}
+  .nav{display:flex; gap:14px}
+  .nav a{color:#a9b2c9; font-weight:700}
+  .nav a:hover{color:#fff}
+
+  /* Hero */
+  .hero{padding:26px 0 14px}
+  .title{font-size:clamp(28px,4.2vw,46px); margin:6px 0 8px; letter-spacing:-.2px}
+  .title b{background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent}
+  .lead{color:var(--muted); margin:6px 0 12px}
+  .tools{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+  .search{flex:1 1 380px; display:flex; align-items:center; gap:10px; border:1px solid var(--line); background:#0f172a; padding:10px 12px; border-radius:12px}
+  .search input{all:unset; flex:1; color:#fff}
+  .chip{display:inline-flex; align-items:center; padding:6px 10px; border:1px solid var(--line); background:#0f172a; border-radius:999px; color:#cfe3ff; font-weight:700}
+
+  /* Sections layout */
+  .section{padding:20px 0 34px}
+  .grid{display:grid; gap:14px; grid-template-columns:1fr 1fr}
+  @media (max-width:980px){ .grid{grid-template-columns:1fr} }
+  .panel{background:linear-gradient(180deg,#0f182fcc,#0b0f19cc); border:1px solid #ffffff18; border-radius:var(--radius); padding:14px; box-shadow:var(--shadow)}
+  .panel h2{margin:6px 0 6px}
+  .muted{color:var(--muted)}
+  .rule{width:70px; height:2px; background:linear-gradient(90deg,var(--brand-1),transparent); margin:8px 0 14px; border-radius:2px}
+
+  /* Cards */
+  .cards{display:grid; gap:12px; grid-template-columns:repeat(2,1fr)}
+  @media (max-width:640px){ .cards{grid-template-columns:1fr} }
+  .card{background:#0f172a; border:1px solid #22314f; border-radius:14px; padding:12px}
+  .card h3{margin:0 0 6px}
+  .card p{margin:0; color:#cdd6e6}
+  .meta{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+  .pill{display:inline-block; padding:4px 8px; border:1px solid #2a3d66; border-radius:999px; color:#b8c9f0; font-size:.9rem}
+
+  /* Accordions */
+  details.unit{border:1px solid #ffffff16; border-radius:12px; overflow:hidden; background:#0f172a}
+  details.unit+details.unit{margin-top:10px}
+  details.unit summary{list-style:none; cursor:pointer; padding:12px 14px; display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center}
+  details.unit[open]{border-color:#7ea2ff55}
+  details .body{padding:0 14px 14px}
+  .steps{display:grid; gap:10px}
+  .step{background:#0f182d; border:1px solid #1d2a4a; border-radius:10px; padding:10px}
+
+  /* Tables */
+  table{width:100%; border-collapse:collapse; border:1px solid #ffffff16; border-radius:12px; overflow:hidden}
+  th,td{padding:10px; border-bottom:1px solid #ffffff12; vertical-align:top}
+  th{background:#0f162a; text-align:right}
+  tr:hover td{background:#0f1526}
+  .small{font-size:.95rem; color:#a9b2c9}
+
+  /* Map */
+  #map{height:420px; border-radius:12px; border:1px solid #1d2a4a; overflow:hidden}
+  .map-bar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:10px 0 0}
+  .coord{font-weight:800; color:#bfe0ff; font-size:.95rem}
+
+  /* Footer */
+  .footer{border-top:1px solid #ffffff18; text-align:center; padding:18px 0; color:var(--muted); margin-top:24px}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="site-header">
+  <div class="wrap bar">
+    <div class="brand"><div class="dot"></div><div class="name">GEO Explore</div></div>
+    <nav class="nav">
+      <a href="index.html">الرئيسية</a>
+      <a href="#fields">المجالات</a>
+      <a href="#mapBox">الخريطة</a>
+    </nav>
+    <div class="actions">
+      <a class="btn ghost" href="open-data.html">مصادر البيانات</a>
+      <a class="btn ghost" href="resources.html">المكتبة الرقمية</a>
+      <a class="btn brand" href="jobs.html">التدريب والوظائف</a>
+    </div>
+  </div>
+</div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="wrap">
+    <h1 class="title">مجالات <b>نظم المعلومات الجغرافية</b></h1>
+    <p class="lead">صفحة مرجعية منظمة تشرح أهم المجالات الطبيعية والبشرية نظريًا، مع أفكار مشاريع وتطبيقات قابلة للتنفيذ، وخريطة تفاعلية لاستكشاف طبقات مختلفة من الخرائط القاعدية.</p>
+    <div class="tools">
+      <div class="search">
+        <input id="q" placeholder="ابحث في المجالات، المفاهيم، أمثلة المشاريع" />
+        <button id="clear" class="btn small">مسح</button>
+      </div>
+      <span class="chip">تصفية لحظية للمحتوى</span>
+      <span class="chip">كل شيء نظري هنا، التطبيقات العملية في أقسام منفصلة</span>
+    </div>
+  </div>
+</section>
+
+<!-- Fields -->
+<section id="fields" class="section">
+  <div class="wrap grid">
+
+    <!-- NATURAL PANEL -->
+    <div class="panel">
+      <h2>المجال الطبيعي</h2>
+      <div class="rule"></div>
+      <p class="muted">يركز على تحليل الظواهر الطبيعية بالاعتماد على بيانات الاستشعار عن بعد والراستر ونماذج الارتفاعات والمناخ، لفهم التضاريس والمياه والغطاء النباتي ومخاطر البيئة.</p>
+
+      <!-- Core Concepts -->
+      <div class="cards" style="margin-top:10px">
+        <div class="card">
+          <h3>الاستشعار عن بعد</h3>
+          <p>صور متعددة الأطوال الموجية (مرئية، قرب الأحمر، تحت الحمراء القصيرة) تسمح باشتقاق مؤشرات طيفية مثل NDVI وNDWI وNDBI.</p>
+          <div class="meta"><span class="pill">دقة مكانية</span><span class="pill">دقة طيفية</span><span class="pill">تصحيح جوي</span></div>
+        </div>
+        <div class="card">
+          <h3>نماذج الارتفاعات</h3>
+          <p>DEM يتيح اشتقاق الميل والاتجاه والتظليل وتحليل الجريان وتحديد الأحواض، وهو أساس أعمال الهيدرولوجيا السطحية.</p>
+          <div class="meta"><span class="pill">Slope</span><span class="pill">Aspect</span><span class="pill">Hillshade</span></div>
+        </div>
+        <div class="card">
+          <h3>الهيدرولوجيا السطحية</h3>
+          <p>تصحيح DEM، اتجاه وتراكم الجريان، شبكات التصريف، تقدير مخاطر السيول، ونمذجة مناطق الغمر.</p>
+          <div class="meta"><span class="pill">Flow</span><span class="pill">Watershed</span><span class="pill">Flood Risk</span></div>
+        </div>
+        <div class="card">
+          <h3>التحليل المناخي والبيئي</h3>
+          <p>الحرارة السطحية، الرطوبة، الأمطار، تكرارية العواصف الرملية، الحساسية للحرائق، وتتبع التغيرات الزمنية.</p>
+          <div class="meta"><span class="pill">Time Series</span><span class="pill">Anomalies</span><span class="pill">Indicators</span></div>
+        </div>
+      </div>
+
+      <!-- Theory Accords -->
+      <details class="unit" open style="margin-top:12px">
+        <summary><b>منهجية معالجة صور القمر الصناعي</b><span></span></summary>
+        <div class="body">
+          <div class="steps">
+            <div class="step">
+              <b>تجهيز البيانات</b>
+              <p class="small">اختيار المشاهد الأقل غيوماً، تنزيل مستوى معالجة مناسب (مثلاً Sentinel-2 L2A)، المقص والتراكب على منطقة الدراسة.</p>
+            </div>
+            <div class="step">
+              <b>المعالجة الأساسية</b>
+              <p class="small">تصحيح جوي إن لزم، قناع سحاب وظل، إعادة المعاينة لتوحيد حجم البكسل، محاذاة نطاقات.</p>
+            </div>
+            <div class="step">
+              <b>الاشتقاقات والمؤشرات</b>
+              <p class="small">حساب NDVI وNDWI وNDBI، ثم إعادة تصنيف إلى فئات، واستخراج الإحصاءات حسب وحدات مكانية (أحواض، أحياء، حيازات).</p>
+            </div>
+            <div class="step">
+              <b>التقييم والتفسير</b>
+              <p class="small">مقارنة زمنية، التحقق بأعمال ميدانية أو صور عالية الدقة، وتوثيق القيود والمنهج.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="unit">
+        <summary><b>تحليل التضاريس والهيدرولوجيا</b><span></span></summary>
+        <div class="body">
+          <table>
+            <thead><tr><th>المهمة</th><th>وصف موجز</th><th>مخرجات</th></tr></thead>
+            <tbody>
+              <tr><td>تصحيح DEM</td><td class="small">ملء المنخفضات لضمان سريان منطقي للمياه.</td><td class="small">DEM مصحح هيدرولوجيًا</td></tr>
+              <tr><td>اتجاه الجريان</td><td class="small">تحديد خلية الجوار التي تستقبل التدفق من كل خلية.</td><td class="small">Raster اتجاه الجريان</td></tr>
+              <tr><td>تراكم الجريان</td><td class="small">عدد الخلايا التي تصب في كل خلية؛ يبرز المجاري الرئيسية.</td><td class="small">Raster تراكم</td></tr>
+              <tr><td>شبكة التصريف</td><td class="small">استخراج مجرى بناءً على عتبة تراكم محددة.</td><td class="small">خطوط تصريف</td></tr>
+              <tr><td>حدود الأحواض</td><td class="small">تقسيم المنطقة إلى أحواض تصريف فرعية.</td><td class="small">مضلعات أحواض</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="unit">
+        <summary><b>أفكار مشاريع وأبحاث — طبيعي</b><span></span></summary>
+        <div class="body">
+          <div class="steps">
+            <div class="step"><b>رصد تغير الغطاء النباتي</b><p class="small">تحليل سلسلة زمنية لمؤشر NDVI خلال 5–10 سنوات لتقييم الاستصلاح الزراعي أو الضغط البيئي.</p></div>
+            <div class="step"><b>حساسية حرائق الغابات</b><p class="small">دمج مؤشر رطوبة النبات، انحدار، مسافة من طرق، وسرعات رياح تاريخية لتقدير الحساسية.</p></div>
+            <div class="step"><b>الجزر الحرارية الحضرية</b><p class="small">اشتقاق LST، ربطه بكثافة البناء والغطاء الأخضر، واقتراح مناطق تلطيف مناخي.</p></div>
+            <div class="step"><b>تحليل مخاطر السيول</b><p class="small">خرائط مسار الجريان وتراكمه، مع نموذج بسيط لعمق الغمر وفق سيناريوهات مطرية.</p></div>
+            <div class="step"><b>تغير الخط الساحلي</b><p class="small">استخراج حواف الماء تاريخيًا وقياس معدلات التراجع أو التقدم.</p></div>
+            <div class="step"><b>ملاءمة الطاقة الشمسية</b><p class="small">وزن الإشعاع الشمسي والميل والبعد عن العمران والحماية البيئية لتحديد مواقع مناسبة.</p></div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- HUMAN PANEL -->
+    <div class="panel">
+      <h2>المجال البشري</h2>
+      <div class="rule"></div>
+      <p class="muted">يعنى بتحليل الظواهر البشرية والحضرية مثل السكان، النقل، الخدمات، العدالة المكانية، والتغيرات الاقتصادية والاجتماعية، بالاعتماد على بيانات المتجهات والشبكات والمؤشرات المعيارية.</p>
+
+      <!-- Core Concepts -->
+      <div class="cards" style="margin-top:10px">
+        <div class="card">
+          <h3>تحليل الشبكات</h3>
+          <p>نمذجة الطرق وسرعاتها لحساب مناطق الخدمة بالدقائق، المسارات الأقصر، ومصفوفات منشأ–وجهة.</p>
+          <div class="meta"><span class="pill">Service Area</span><span class="pill">OD</span><span class="pill">Accessibility</span></div>
+        </div>
+        <div class="card">
+          <h3>الملاءمة متعددة المعايير</h3>
+          <p>تحويل متغيرات مكانية إلى مقاييس معيارية، تطبيق أوزان، وإنتاج خرائط ملاءمة للمرافق أو الاستثمارات.</p>
+          <div class="meta"><span class="pill">AHP</span><span class="pill">Entropy</span><span class="pill">Weighted Sum</span></div>
+        </div>
+        <div class="card">
+          <h3>الاقتصاد والمجتمع</h3>
+          <p>تحليل مؤشرات الدخل والبطالة والإنفاق، وفهم التباينات عبر الأحياء باستخدام أساليب مكانية.</p>
+          <div class="meta"><span class="pill">Census</span><span class="pill">Indices</span><span class="pill">Inequality</span></div>
+        </div>
+        <div class="card">
+          <h3>العدالة المكانية</h3>
+          <p>قياس الإنصاف في الوصول إلى الخدمات الحضرية وتحديد الفجوات المكانية واقتراح تدخلات.</p>
+          <div class="meta"><span class="pill">Equity</span><span class="pill">Gaps</span><span class="pill">Prioritization</span></div>
+        </div>
+      </div>
+
+      <!-- Theory Accords -->
+      <details class="unit" open style="margin-top:12px">
+        <summary><b>إطار قياس الوصول للخدمات</b><span></span></summary>
+        <div class="body">
+          <div class="steps">
+            <div class="step"><b>تحديد الخدمة</b><p class="small">نوع الخدمة ونطاقها الوظيفي (تعليم، صحة، حدائق) ومستوياتها الهرمية.</p></div>
+            <div class="step"><b>إعداد الشبكة</b><p class="small">بيانات طرق نظيفة مع سرعات افتراضية وفصل اتجاهات أو حارات عند الحاجة.</p></div>
+            <div class="step"><b>حساب مناطق الخدمة</b><p class="small">Isochrones للدقائق 5/10/15 للمشاة أو المركبات حسب السيناريو.</p></div>
+            <div class="step"><b>التقييم</b><p class="small">حساب السكان أو الطلب داخل كل منطقة خدمة، وتحديد مناطق العجز المكاني.</p></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="unit">
+        <summary><b>اختيار مواقع مرافق عامة</b><span></span></summary>
+        <div class="body">
+          <table>
+            <thead><tr><th>الأسلوب</th><th>الفكرة</th><th>متى يستخدم</th></tr></thead>
+            <tbody>
+              <tr><td>p-median</td><td class="small">تقليل متوسط المسافة بين الطلب والمرفق.</td><td class="small">عند الحاجة لتعظيم الكفاءة الإجمالية.</td></tr>
+              <tr><td>Min–Max</td><td class="small">تقليل أكبر مسافة لأي مستخدم.</td><td class="small">عند التركيز على الإنصاف المكاني.</td></tr>
+              <tr><td>Covering</td><td class="small">تعظيم التغطية ضمن حدود زمنية محددة.</td><td class="small">عند وجود حد أعلى للزمن المقبول.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="unit">
+        <summary><b>أفكار مشاريع وأبحاث — بشري</b><span></span></summary>
+        <div class="body">
+          <div class="steps">
+            <div class="step"><b>مناطق خدمة المراكز الصحية</b><p class="small">حساب الوصول بالدقائق وتحديد الأحياء ذات العجز وإعطاء أولويات للتوسع.</p></div>
+            <div class="step"><b>عدالة توزيع الحدائق</b><p class="small">مقارنة نصيب الفرد من المساحات الخضراء وربطه بالكثافة السكانية.</p></div>
+            <div class="step"><b>تحليل نقاط الحوادث</b><p class="small">كثافة Kernel، وتحديد مواقع تدخلات السلامة المرورية.</p></div>
+            <div class="step"><b>تحليل أسعار الإيجار</b><p class="small">نمذجة مكانية لتغيرات الإيجارات وربطها بقابلية الوصول والمرافق.</p></div>
+            <div class="step"><b>قابلية المشي</b><p class="small">مؤشر مركب يعتمد على الترابط الشبكي وكثافة الخدمات وجودة الأرصفة.</p></div>
+            <div class="step"><b>تخطيط فروع مكتبات</b><p class="small">تحليل الطلب التعليمي وتحديد مواقع مثلى وفق قيود الميزانية.</p></div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- Map -->
+<section id="mapBox" class="section">
+  <div class="wrap">
+    <div class="panel">
+      <h2>الخريطة التفاعلية</h2>
+      <div class="rule"></div>
+      <p class="muted">يمكنك التبديل بين عدة خرائط قاعدية مناسبة لسيناريوهات العرض والتحليل. لا توجد طبقات تراكبية هنا. الطبقات المتاحة: OpenStreetMap، Esri World Imagery، Esri World Topo، Carto Light/Dark، OpenTopoMap.</p>
+      <div id="map"></div>
+      <div class="map-bar">
+        <span class="pill">طبقات أساس فقط</span>
+        <span class="pill">Zoom للتفاصيل</span>
+        <span class="coord" id="coord">المؤشر: —</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Glossary & QA -->
+<section class="section">
+  <div class="wrap grid">
+    <div class="panel">
+      <h2>قاموس مختصر للمفاهيم</h2>
+      <div class="rule"></div>
+      <table id="gloss">
+        <thead><tr><th>المصطلح</th><th>تعريف موجز</th></tr></thead>
+        <tbody>
+          <tr><td>Raster</td><td class="small">تمثيل شبكي لقيم مستمرة كالارتفاع والانعكاس الطيفي.</td></tr>
+          <tr><td>Vector</td><td class="small">نقاط وخطوط ومضلعات بخصائص وصفية وتحليل علاقات مكانية.</td></tr>
+          <tr><td>DEM</td><td class="small">نموذج ارتفاع رقمي لاشتقاق مشتقات طبوغرافية وهيدرولوجية.</td></tr>
+          <tr><td>NDVI</td><td class="small">مؤشر حيوية الغطاء النباتي باستخدام نطاقي NIR وRed.</td></tr>
+          <tr><td>Isochrone</td><td class="small">حدود زمنية متساوية للوصول ضمن شبكة الطرق.</td></tr>
+          <tr><td>Suitability</td><td class="small">تقييم ملاءمة مواقع عبر معايير معيارية وأوزان.</td></tr>
+          <tr><td>AHP</td><td class="small">طريقة هرمية لاشتقاق أوزان المعايير من أحكام الخبراء.</td></tr>
+          <tr><td>Entropy</td><td class="small">طريقة موضوعية لاستخلاص أوزان وفق تباين البيانات.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h2>قائمة مراجعة قبل أي مشروع</h2>
+      <div class="rule"></div>
+      <details class="unit" open>
+        <summary><b>تحديد المشكلة والمتغيرات</b><span></span></summary>
+        <div class="body">
+          <ul class="small" style="margin:0; padding-inline-start:18px">
+            <li>صياغة سؤال بحثي واضح ومحدد مكانيًا وزمنيًا.</li>
+            <li>ترجمة المفاهيم إلى مؤشرات قابلة للقياس.</li>
+            <li>تحديد مستوى التحليل المكاني المناسب.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="unit">
+        <summary><b>البيانات والجودة</b><span></span></summary>
+        <div class="body">
+          <ul class="small" style="margin:0; padding-inline-start:18px">
+            <li>اتساق نظم الإحداثيات ووحدات القياس.</li>
+            <li>فحص القيم المفقودة والازدواجية والطوبولوجيا.</li>
+            <li>توثيق مصادر البيانات وتواريخها.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="unit">
+        <summary><b>التوثيق وإعادة الإنتاج</b><span></span></summary>
+        <div class="body">
+          <ul class="small" style="margin:0; padding-inline-start:18px">
+            <li>حفظ نماذج المعالجة ومسارات الأدوات.</li>
+            <li>تثبيت إصدارات البرمجيات والمكتبات المستخدمة.</li>
+            <li>تصدير خرائط وملفات تعريف للنتائج النهائية.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<div class="footer">© 2025 GEO Explore — صفحة المجالات النظرية وخريطة الطبقات القاعدية.</div>
+
+<!-- Scripts -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  // ===== Filter within page =====
+  const q = document.getElementById('q');
+  const clearBtn = document.getElementById('clear');
+  function applyFilter(val){
+    const v = (val||'').trim().toLowerCase();
+    const scope = document.getElementById('fields');
+    const blocks = scope.querySelectorAll('.panel, .card, details.unit, tr');
+    blocks.forEach(el=>{
+      const txt = el.innerText.toLowerCase();
+      el.style.display = txt.includes(v) ? '' : 'none';
+    });
+  }
+  q.addEventListener('input', e=> applyFilter(e.target.value));
+  clearBtn.addEventListener('click', ()=>{ q.value=''; applyFilter(''); });
+
+  // ===== Map (basemaps only) =====
+  const map = L.map('map', { zoomControl:true }).setView([24.7, 46.7], 6);
+
+  const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '© OpenStreetMap'
+  }).addTo(map);
+
+  const esriImagery = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
+      maxZoom: 19, attribution: 'Tiles © Esri'
+  });
+
+  const esriTopo = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{
+      maxZoom: 19, attribution: 'Tiles © Esri'
+  });
+
+  const cartoLight = L.tileLayer(
+    'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
+      maxZoom: 20, subdomains:'abcd', attribution:'© OSM & CARTO'
+  });
+
+  const cartoDark = L.tileLayer(
+    'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+      maxZoom: 20, subdomains:'abcd', attribution:'© OSM & CARTO'
+  });
+
+  const openTopo = L.tileLayer(
+    'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{
+      maxZoom: 17, attribution:'© OpenTopoMap (data: OSM)'
+  });
+
+  const baseMaps = {
+    "OpenStreetMap": osm,
+    "Esri صور جوية": esriImagery,
+    "Esri طبوغرافية": esriTopo,
+    "Carto Light": cartoLight,
+    "Carto Dark": cartoDark,
+    "OpenTopoMap": openTopo
+  };
+  L.control.layers(baseMaps, null, { position:'topright' }).addTo(map);
+
+  // Simple coordinate readout (no plugin)
+  const coord = document.getElementById('coord');
+  map.on('mousemove', (e)=>{
+    coord.textContent = 'المؤشر: ' + e.latlng.lat.toFixed(5) + ', ' + e.latlng.lng.toFixed(5);
+  });
+
+  // ===== Small UX niceties =====
+  // Expand all accordions on hash change if targeting a section
+  if (location.hash === '#fields') {
+    document.querySelectorAll('#fields details.unit').forEach(d=> d.open = true);
+  }
+
+  // Keyboard focus for search
+  document.addEventListener('keydown', (ev)=>{
+    if ((ev.key === '/' || (ev.ctrlKey && ev.key.toLowerCase()==='k')) && !/input|textarea/i.test(document.activeElement.tagName)){
+      ev.preventDefault(); q.focus();
+    }
+  });
+</script>
+</body>
+</html>

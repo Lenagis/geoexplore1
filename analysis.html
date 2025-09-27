@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>التحليل العملي | GEO Explore</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* —— الأساس —— */
+    :root{
+      --bg:#0b0f19; --bg-2:#141b2f;
+      --fg:#f5f7ff; --muted:#a9b2c9;
+      --line:#24314d; --brand1:#1ea0ff; --brand2:#6b4dff;
+      --card:#151d33; --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; font-family:"Cairo",system-ui; background:var(--bg); color:var(--fg); line-height:1.9}
+
+    .wrap{max-width:1200px; margin:0 auto; padding:20px}
+
+    /* —— الهيدر الثابت —— */
+    .hero{
+      position:sticky; top:0; z-index:5;
+      background:var(--bg-2); padding:22px 0; box-shadow:0 6px 18px rgba(0,0,0,.25)
+    }
+    .hero h1{
+      margin:0 0 6px; text-align:center; font-size:clamp(22px,3.4vw,34px);
+      background:linear-gradient(135deg,var(--brand1),var(--brand2));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      font-weight:900; letter-spacing:.3px
+    }
+    .lead{color:var(--muted); text-align:center; margin:0 auto 10px; max-width:900px}
+    .stages{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:10px}
+    .stage{
+      padding:8px 14px; border-radius:999px; cursor:pointer; border:1px solid #2a3553;
+      background:#1b2442; color:#e6ecff; font-weight:800; transition:.15s
+    }
+    .stage:hover{border-color:#3e4c79}
+    .stage.active{background:linear-gradient(135deg,var(--brand1),var(--brand2)); color:#081321; border:none}
+
+    /* —— المحتوى —— */
+    .level{display:none; padding:28px 0}
+    .level.active{display:block}
+    .panel{
+      background:var(--card); border:1px solid rgba(255,255,255,.08);
+      border-radius:var(--radius); padding:18px; margin-bottom:16px
+    }
+    .panel h2{margin:0 0 8px; color:#bcd9ff}
+    .intro{color:var(--muted); margin:0 0 10px}
+
+    .grid{display:grid; gap:12px; grid-template-columns:1.05fr .95fr}
+    @media (max-width:980px){ .grid{grid-template-columns:1fr} }
+
+    .box{background:#101933; border:1px solid #243055; border-radius:12px; padding:14px}
+    .box h3{margin:0 0 6px; color:#dfe9ff; font-size:1.05rem}
+    .box p{margin:0 0 8px; color:#cfd6ec}
+    .steps{margin:6px 0 0; padding-inline-start:20px}
+    .steps li{margin:4px 0}
+
+    /* —— ملاحظات —— */
+    .callouts{display:grid; gap:10px; grid-template-columns:1fr 1fr}
+    @media (max-width:820px){ .callouts{grid-template-columns:1fr} }
+    .tip,.warn,.note{
+      border-radius:10px; padding:10px 12px; border:1px solid #ffffff18;
+      background:#0f1731; font-size:.98rem
+    }
+    .tip b{color:#95f6c1} .warn b{color:#ff6666} .note b{color:#9ec5ff}
+
+    /* —— أزرار —— */
+    .back{display:inline-block; margin-top:18px; padding:10px 16px; border-radius:999px;
+      background:#1c2744; color:#fff; text-decoration:none; font-weight:1000; border:1px solid #2a3553}
+    .back:hover{background:#223152}
+  </style>
+</head>
+<body>
+  
+
+
+<section class="hero">
+  <div class="wrap">
+    <h1>التحليل العملي — مسار متدرج واضح</h1>
+    <div class="stages" id="stages">
+      <button class="stage active" data-target="lvl1">انشاء قاعدة بيانات جغرافية</button>
+      <button class="stage" data-target="lvl2">الإرجاع جغرافي</button>
+      <button class="stage" data-target="lvl3">الرسم (نقطة/خط/مساحة)</button>
+      <button class="stage" data-target="lvl4">المساقط</button>
+      <button class="stage" data-target="lvl5">عمليات المتجه</button>
+      <button class="stage" data-target="lvl6">التحليلات الإحصائية</button>
+      <button class="stage" data-target="lvl7">التحليلات المكانية</button>
+      <button class="stage" data-target="lvl8">التوزيعات والكثافة</button>
+      <button class="stage" data-target="lvl9">التحليل الشبكي</button>
+      <button class="stage" data-target="lvl10">التحليل الهيدرولوجي</button>
+      <button class="stage" data-target="lvl11">التحليل الطبوغرافي</button>
+      <button class="stage" data-target="lvl12">المؤشرات الطبيعية</button>
+      <button class="stage" data-target="lvl13">التصنيف (مراقب/الغير مراقب)</button>
+      <button class="stage" data-target="lvl14">التحليلات الزمنية</button>
+      <button class="stage" data-target="lvl15">التعلّم العميق</button>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+
+  <section id="lvl1" class="level active">
+    <div class="panel">
+      <h2>١) إنشاء قاعدة بيانات جغرافية منظّمة</h2>
+      <p class="intro">هدف الخطوة: جمع كل طبقاتك في مكان واحد، توحيد نظام الإحداثيات، وضبط الجداول والقيود لتجنب الفوضى لاحقًا.</p>
+
+      <div class="grid">
+        <div class="box">
+          <h3>إنشاء القاعدة والبُنى الداخلية</h3>
+          <ol class="steps">
+            <li>افتح البرنامج (ArcGIS Pro أو QGIS).</li>
+            <li>أنشئ Geodatabase جديدة (او GeoPackage في QGIS).</li>
+            <li>أنشئ Feature Dataset وحدّد له نظام إحداثيات متري مناسب لمنطقة الدراسة.</li>
+            <li>داخل الـ Dataset أنشئ Feature Classes: نقاط/خطوط/مساحات حسب مشروعك.</li>
+            <li>أضف جداول وصفية (Table) لعلاقات لاحقة: رموز، أكواد، فئات…</li>
+          </ol>
+        </div>
+        <div class="box">
+          <h3>التسمية، الحقول، القيود</h3>
+          <ol class="steps">
+            <li>اعتمد أسماء واضحة بدون مسافات (roads_primary، schools_p).</li>
+            <li>اضف حقول أساسية: <code>id</code> (رقم)، <code>name</code> (نص)، <code>class</code> (رمز)، <code>source</code> (نص).</li>
+            <li>استخدم Domains (ArcGIS) أو "قوائم قيم" لتوحيد الإدخال (مثلاً نوع الطريق).</li>
+            <li>عرف علاقات (Relationship Class) بين الجداول والطبقات عند الحاجة.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="callouts">
+        <div class="tip"><b>نصيحة:</b> خزن كل شيء داخل قاعدة واحدة للمشروع. ابتعد عن ملفات متفرقة بصيغ مختلفة.</div>
+        <div class="warn"><b>تنبيه:</b> عدم توحيد CRS من البداية يخلق انزياحات ومشاكل قياس لاحقًا.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- المستوى 2 -->
+  <section id="lvl2" class="level">
+    <div class="panel">
+      <h2>٢) إرجاع جغرافي (Georeferencing) لخرائط ممسوحة</h2>
+      <p class="intro">عند التعامل مع صورة خريطة (Raster) بدون إحداثيات، نربطها بمواقعها الحقيقية عبر نقاط تحكم.</p>
+
+      <div class="grid">
+        <div class="box">
+          <h3>قبل البدء</h3>
+          <ul class="steps">
+            <li>اختر إسقاطًا مناسبًا للمشروع (UTM Zone المناسبة).</li>
+            <li>جهز طبقة مرجعية دقيقة (طرق/حدود رسمية).</li>
+          </ul>
+          <h3>الخطوات</h3>
+          <ol class="steps">
+            <li>أضف الصورة (الخريطة الممسوحة) إلى المشروع.</li>
+            <li>فعل أداة الإرجاع الجغرافي وأضف نقاط تحكم على معالم معروفة.</li>
+            <li>طابق كل نقطة على نفس المعلم في الطبقة المرجعية.</li>
+            <li>حسّن RMS بتوزيع نقاط في الأطراف والوسط، ثم احفظ التحويل.</li>
+          </ol>
+        </div>
+        <div class="box">
+          <h3>مشاكل شائعة وحلول</h3>
+          <ul class="steps">
+            <li>ارتفاع RMS: زد نقاط التحكم ووزعها جيدًا.</li>
+            <li>اختلاف المسقط: تأكد أن الخريطة والمرجع على CRS موحّد.</li>
+            <li>التشوه الموضعي: جرب تحويل Polynomial أعلى أو Spline عند الخرائط القديمة.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="note"><b>ملاحظة:</b> احفظ نسخة من الصورة قبل الإرجاع؛ الرجوع سهل عند الخطأ.</div>
+    </div>
+  </section>
+
+  <!-- المستوى 3 -->
+  <section id="lvl3" class="level">
+    <div class="panel">
+      <h2>٣) الرسم اليدوي: نقطة/خط/مساحة (Digitizing)</h2>
+      <p class="intro">ننشئ طبقات جديدة ونرسم المعالم بدقة مع التحقق الطوبولوجي.</p>
+
+      <div class="grid">
+        <div class="box">
+          <h3>إنشاء الطبقات والتحرير</h3>
+          <ol class="steps">
+            <li>أنشئ طبقة جديدة بالنوع المطلوب (نقطة/خط/مساحة) داخل القاعدة.</li>
+            <li>أضف الحقول الوصفية الأساسية قبل البدء.</li>
+            <li>فعل التحرير وارسم المعالم مع تكبير كافٍ.</li>
+            <li>استخدم Snapping لتفادي فراغات وفجوات بين الحدود.</li>
+          </ol>
+        </div>
+        <div class="box">
+          <h3>ضبط الجودة الطوبولوجية</h3>
+          <ul class="steps">
+            <li>عرف قواعد: عدم تداخل، عدم فجوات، التلامس مطلوب…</li>
+            <li>شغّل Validator وأصلح الأخطاء (Overlaps/Slivers).</li>
+            <li>قسم البوليجونات الكبيرة لو لزم، وادمج المتطابقة.</li>
+          </ul>
+          <div class="tip"><b>نصيحة:</b> احفظ Session التحرير كل 10–15 دقيقة.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- المستوى 4 -->
+  <section id="lvl4" class="level">
+    <div class="panel">
+      <h2>٤) اختيار/تغيير المسقط (CRS)</h2>
+      <p class="intro">المسقط الصحيح = قياسات صحيحة. اعمل دائمًا بالإسقاط المتري المناسب للمنطقة.</p>
+      <div class="grid">
+        <div class="box">
+          <h3>كيف تختار؟</h3>
+          <ul class="steps">
+            <li>للمشاريع المحلية: UTM Zone الموافق لطولك الجغرافي.</li>
+            <li>للنطاقات الكبيرة: إسقاط متساوي المساحة إذا كان هدفك حساب المساحات.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>تغيير دون تشويه</h3>
+          <ol class="steps">
+            <li>حدّد CRS للمشروع.</li>
+            <li>استخدم Project/Reproject لإنشاء نسخة جديدة بالمسقط المطلوب.</li>
+            <li>تأكد من وحدات القياس (متر) قبل أي تحليل مسافة/مساحة.</li>
+          </ol>
+          <div class="warn"><b>تنبيه:</b> مجرد تغيير “التعريف” لا يحوّل الإحداثيات. استخدم أداة Project الفعلية.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- المستوى 5 -->
+  <section id="lvl5" class="level">
+    <div class="panel">
+      <h2>٥) عمليات المتجه الأساسية (Clip / Erase / Dissolve / Merge / Union / Intersect)</h2>
+      <p class="intro">هذه الأدوات تشكّل علبة الأدوات اليومية لأي مشروع متجهات.</p>
+      <div class="grid">
+        <div class="box">
+          <h3>العمليات ومعناها</h3>
+          <ul class="steps">
+            <li><b>Clip (اقتطاع):</b> قص طبقة بحدود طبقة أخرى.</li>
+            <li><b>Erase (محو):</b> حذف الجزء المتقاطع مع حدود أخرى.</li>
+            <li><b>Dissolve (إذابة):</b> دمج مضلعات حسب حقل مشترك.</li>
+            <li><b>Merge (دمج):</b> تجميع طبقات متشابهة في طبقة واحدة.</li>
+            <li><b>Union/Intersect:</b> دمج/تقاطع مع الحفاظ على صفات الطبقتين.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>وصفة عمل نظيفة</h3>
+          <ol class="steps">
+            <li>وحّد CRS، نظف الطوبولوجيا.</li>
+            <li>نفذ العملية المطلوبة على النسخ وليس الأصل.</li>
+            <li>راجِع السمات الناتجة وأعد تسمية الحقول بوضوح.</li>
+          </ol>
+          <div class="tip"><b>نصيحة:</b> بعد Union/Intersect قد تتولد قيم Null — عالجها قبل التحليل.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- المستوى 6 -->
+  <section id="lvl6" class="level">
+    <div class="panel">
+      <h2>٦) التحليلات الإحصائية (وصفية، ترابط، انحدار)</h2>
+      <p class="intro">نبدأ بوصف البيانات ثم نفهم العلاقات بين المتغيرات ونبني نماذج بسيطة.</p>
+      <div class="grid">
+        <div class="box">
+          <h3>الوصفية الأساسية</h3>
+          <ul class="steps">
+            <li>المتوسط، الوسيط، الانحراف المعياري، القيم المتطرفة.</li>
+            <li>تصميم فئات لونية متوازنة (Quantile/Equal Interval).</li>
+            <li>صندوق-شعيرات لتحديد Outliers قبل التحليل.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>الارتباط والانحدار</h3>
+          <ul class="steps">
+            <li>حساب ارتباط بيرسون بين المتغيرات (مثلاً كثافة سكان × بعد عن المراكز).</li>
+            <li>نموذج انحدار خطي بسيط/متعدد لتفسير متغير تابع.</li>
+            <li>تحقق من Multicollinearity (VIF) لتجنب تضارب المتغيرات.</li>
+          </ul>
+          <div class="note"><b>ملاحظة:</b> عند تباين مكاني قوي، فكّر في أساليب مكانية (GWR) لاحقًا.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- المستوى 7 -->
+  <section id="lvl7" class="level">
+    <div class="panel">
+      <h2>٧) التحليلات المكانية (Buffer، Overlay، Near، Distance Matrix)</h2>
+      <p class="intro">نقيس قرب/بعد وتأثر المعالم ونركب طبقات لاستخراج مناطق تحقق شروطًا محددة.</p>
+
+      <div class="grid">
+        <div class="box">
+          <h3>أمثلة سريعة</h3>
+          <ul class="steps">
+            <li><b>Buffer:</b> مسافات 100/300/500م حول مدارس لتقييم الضوضاء.</li>
+            <li><b>Near:</b> أقرب مستشفى لكل حي (إضافة مسافة كحقل).</li>
+            <li><b>Distance Matrix:</b> مصفوفة منشأ-وجهة بين أحياء ومرافق.</li>
+            <li><b>Overlay:</b> دمج معايير (بيئية/عمرانية) لاختيار مواقع.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>تركيب قرار بسيط</h3>
+          <ol class="steps">
+            <li>حول كل معيار إلى درجات 1–5 (كلما أفضل أعلى).</li>
+            <li>طبق أوزان (مثلاً 0.4/0.3/0.2/0.1).</li>
+            <li>اجمع مرجّحًا (Weighted Sum) ثم صنّف النتائج.</li>
+          </ol>
+          <div class="tip"><b>نصيحة:</b> وثق منطق الأوزان وسبب اختيارها، وجرّب حساسية النتائج.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- المستوى 8 -->
+  <section id="lvl8" class="level">
+    <div class="panel">
+      <h2>٨) التوزيعات والكثافة (Kernel/Hexbin/Quadrat/Hotspot)</h2>
+      <p class="intro">نفهم نمط انتشار النقاط: هل هي عشوائية؟ متجمعة؟ أين تتركز؟</p>
+      <div class="grid">
+        <div class="box">
+          <h3>طرق شائعة</h3>
+          <ul class="steps">
+            <li><b>Kernel Density:</b> سطح كثافة مستمر للنقاط (اختر Bandwidth مناسب).</li>
+            <li><b>Hexbin/Quadrat:</b>تقسيم المنطقة لخلايا متساوية وحساب العد.</li>
+            <li><b>Hotspot (Getis-Ord Gi*):</b> مناطق ذات كثافة أعلى/أقل معنويًا.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>ضبط وقراءة النتائج</h3>
+          <ul class="steps">
+            <li>طَبع النتائج بالسكان/المساحة للمقارنة بين الأحياء.</li>
+            <li>تحقق من معنى المعنوية الإحصائية (p-value, z-score).</li>
+            <li>استخدم تصميماً لونيًا واضحًا ومتدرجًا.</li>
+          </ul>
+          <div class="warn"><b>تنبيه:</b> ارتفاع كثافة لا يعني بالضرورة “سبب” — فقط نمط.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- المستوى 9 -->
+  <section id="lvl9" class="level">
+    <div class="panel">
+      <h2>٩) التحليل الشبكي (طرق/خدمة/مسارات/تخصيص مواقع)</h2>
+      <p class="intro">نبني شبكة، نحدد سرعات/قيود، ونحسب الوصول والزمن والمسارات المثلى.</p>
+      <div class="grid">
+        <div class="box">
+          <h3>البناء والاستخدام</h3>
+          <ol class="steps">
+            <li>تنظيف شبكة الطرق (اتصال، اتجاه، سرعات، ارتفاعات جسور).</li>
+            <li>إنشاء Network Dataset (ArcGIS) او استخدام محركات خارجية لـ QGIS.</li>
+            <li>حساب Service Areas (5/10/15 دقائق) حول مرافق محددة.</li>
+            <li>OD Matrix لقياس أزمان بين أحياء ومرافق.</li>
+            <li>Route لأفضل مسار، وLocation-Allocation لاختيار مواقع فروع مثلى.</li>
+          </ol>
+        </div>
+        <div class="box">
+          <h3>نصائح</h3>
+          <ul class="steps">
+            <li>عرّف سرعات واقعية حسب نوع الطريق.</li>
+            <li>اختبر نتائج الوصول بعينات واقعية للتأكد من المعقولية.</li>
+            <li>وثّق الافتراضات (زمن التقاطعات/الإشارات).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- المستوى 10 -->
+  <section id="lvl10" class="level">
+    <div class="panel">
+      <h2>١٠) التحليل الهيدرولوجي (DEM → مجاري/أحواض)</h2>
+      <p class="intro">من نموذج الارتفاعات نحصل على اتجاه وتراكم الجريان وتحديد الأحواض والمجاري.</p>
+      <div class="grid">
+        <div class="box">
+          <h3>وصفة قياسية</h3>
+          <ol class="steps">
+            <li>Fill Sinks لملء المنخفضات الوهمية.</li>
+            <li>Flow Direction لتحديد اتجاه خلية لكل خلية.</li>
+            <li>Flow Accumulation لحساب التراكم.</li>
+            <li>Threshold لاستخراج مجاري رئيسية.</li>
+            <li>Stream to Feature لتحويل المجاري إلى خطوط.</li>
+            <li>Watershed لتحديد الأحواض حسب نقاط مخرج.</li>
+          </ol>
+        </div>
+        <div class="box">
+          <h3>جودة البيانات</h3>
+          <ul class="steps">
+            <li>اختر DEM بدقة كافية (≤30م للمشاريع العامة، أدق للمحلية).</li>
+            <li>استخدم HydroDEM إن توفر لتصحيح الانقطاعات.</li>
+            <li>قارن النتيجة مع صور عالية الدقة للتأكيد.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- المستوى 11 -->
+  <section id="lvl11" class="level">
+    <div class="panel">
+      <h2>١١) التحليل الطبوغرافي (Slope/Aspect/Hillshade/Contour/Viewshed)</h2>
+      <p class="intro">نستخرج خصائص السطح من DEM ونحولها إلى خرائط مفيدة.</p>
+      <div class="grid">
+        <div class="box">
+          <h3>أدوات أساسية</h3>
+          <ul class="steps">
+            <li><b>Slope:</b> درجة او نسبة الميل — تُصنّف لاحقًا (0–5%…)</li>
+            <li><b>Aspect:</b> اتجاه الانحدار (شمال/جنوب…).</li>
+            <li><b>Hillshade:</b> تظليل لإبراز التضاريس.</li>
+            <li><b>Contour:</b> خطوط كنتور بفاصل مناسب.</li>
+            <li><b>Viewshed:</b> مجال الرؤية من نقاط محددة.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>أفكار استخدام</h3>
+          <ul class="steps">
+            <li>ملاءمة مواقع طاقة شمسية: ميل/اتجاه/تظليل.</li>
+            <li>اختيار مواقع منشآت حساسة بعيدًا عن الانحدارات العالية.</li>
+            <li>تحليل رؤية أبراج مراقبة/اتصالات.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- المستوى 12 -->
+  <section id="lvl12" class="level">
+    <div class="panel">
+      <h2>١٢) المؤشرات الطبيعية (NDVI/NDBI/NDWI/EVI/NDMI/LST)</h2>
+      <p class="intro">تحويل النطاقات الطيفية إلى مؤشرات تفسيرية: نبات، بناء، ماء، رطوبة، حرارة…</p>
+      <div class="grid">
+        <div class="box">
+          <h3>تعريفات سريعة</h3>
+          <ul class="steps">
+            <li><b>NDVI:</b> (NIR-Red)/(NIR+Red) — حيوية الغطاء النباتي.</li>
+            <li><b>NDBI:</b> (SWIR-NIR)/(SWIR+NIR) — المناطق المبنية.</li>
+            <li><b>NDWI:</b> (Green-NIR)/(Green+NIR) — المياه السطحية.</li>
+            <li><b>EVI:</b> محسّن للنبات في وجود ضباب/غبار.</li>
+            <li><b>NDMI:</b> رطوبة النبات (NIR/SWIR).</li>
+            <li><b>LST:</b> حرارة سطح الأرض (من حراري Landsat).</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>خط سير عام</h3>
+          <ol class="steps">
+            <li>اختيار مشهد خالٍ من الغيوم قدر الإمكان.</li>
+            <li>تصحيح جوي إن لزم (Level-2A أو Surface Reflectance).</li>
+            <li>حساب المؤشر بالآلة الحاسبة الراسترية.</li>
+            <li>إعادة تصنيف النتائج إلى فئات واضحة، ثم الإخراج GeoTIFF.</li>
+          </ol>
+          <div class="tip"><b>نصيحة:</b> احفظ صيغة المعادلات مع أسماء النطاقات المستخدمة لتسهيل الإعادة.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- المستوى 13 -->
+  <section id="lvl13" class="level">
+    <div class="panel">
+      <h2>١٣) التصنيف: غير مراقب (K-Means/ISODATA) ومراقب (SVM/RF)</h2>
+      <p class="intro">من الصور متعددة النطاقات نصنع خرائط فئات (غطاء نباتي/مياه/عمران…)</p>
+
+      <div class="grid">
+        <div class="box">
+          <h3>غير مراقب (بدون تدريب)</h3>
+          <ol class="steps">
+            <li>اختر عدد العناقيد المبدئي (مثلاً 6–8).</li>
+            <li>شغّل K-Means/ISODATA للحصول على مجموعات طيفية.</li>
+            <li>فسّر كل مجموعة إلى فئة واقعية بمقارنة العينة على الصورة.</li>
+          </ol>
+          <h3>مراقب (بتدريب)</h3>
+          <ol class="steps">
+            <li>ارسم عينات تدريب (Polygons) لكل فئة مستهدفة.</li>
+            <li>قسم العينة تدريب/تحقق (مثلاً 70/30).</li>
+            <li>درّب خوارزمية SVM أو Random Forest.</li>
+            <li>طبق التصنيف على المشهد كاملًا.</li>
+          </ol>
+        </div>
+        <div class="box">
+          <h3>تقييم الدقة</h3>
+          <ul class="steps">
+            <li>مصادقة بالعينات غير المستخدمة في التدريب.</li>
+            <li>ابنِ مصفوفة التباس واحسب OA/PA/UA/Kappa.</li>
+            <li>حسّن الفئات أو العينة وأعد التدريب إن لزم.</li>
+          </ul>
+          <div class="note"><b>ملاحظة:</b> جودة التدريب أهم من الخوارزمية نفسها في كثير من الحالات.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- المستوى 14 -->
+  <section id="lvl14" class="level">
+    <div class="panel">
+      <h2>١٤) التحليلات الزمنية (Change Detection / Time Series)</h2>
+      <p class="intro">نقارن بين تواريخ مختلفة أو نحلل سلسلة زمنية طويلة لقياس التغيّر والاتجاه.</p>
+      <div class="grid">
+        <div class="box">
+          <h3>طرق المقارنة</h3>
+          <ul class="steps">
+            <li><b>Post-classification Comparison:</b> صنّف كل تاريخ ثم قارن الفئات.</li>
+            <li><b>Image Differencing:</b> طرح مؤشر (NDVI/LST…) بين تاريخين.</li>
+            <li><b>Trend/Seasonality:</b> تحليل اتجاهات طويلة عبر شهور/سنوات.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>ضبط النتائج</h3>
+          <ul class="steps">
+            <li>وحد المعالجة (تصحيح/قص/قناع سحب) بين كل التواريخ.</li>
+            <li>استخدم حدود دراسة ثابتة.</li>
+            <li>أظهر الفروقات بفئات معنوية واضحة (زيادة/انخفاض/ثابت).</li>
+          </ul>
+          <div class="warn"><b>تنبيه:</b> لا تقارن مشاهد مختلفة موسمياً دون معالجة أثر الموسم.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- المستوى 15 -->
+  <section id="lvl15" class="level">
+    <div class="panel">
+      <h2>١٥) التعلّم العميق (اكتشاف/تقسيم معالم)</h2>
+      <p class="intro">نستخدم شبكات عصبية لاكتشاف مبانٍ/طرق أو لتقسيم الغطاء الأرضي بدقة عالية.</p>
+
+      <div class="grid">
+        <div class="box">
+          <h3>التحضير</h3>
+          <ol class="steps">
+            <li>اجمع صورًا متسقة الدقة/النطاقات.</li>
+            <li>أنشئ تسميات (Labels) دقيقة: مربعات/متعدد أضلاع حسب المهمة.</li>
+            <li>قسّم البيانات Train/Val/Test، وطبّق Tiling إذا كانت الصور كبيرة.</li>
+          </ol>
+          <h3>التدريب</h3>
+          <ul class="steps">
+            <li>اختر مهمة: Detection (YOLO/RCNN) أو Segmentation (UNet/DeepLab).</li>
+            <li>اضبط Epochs، Batch Size، و Augmentation معقول.</li>
+            <li>راقب Loss و mAP/IoU على مجموعة التحقق.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>التطبيق والتقييم</h3>
+          <ul class="steps">
+            <li>شغّل الاستدلال على مشاهد جديدة.</li>
+            <li>نظف المخرجات (تصفية أحجام/ثِقة منخفضة).</li>
+            <li>قيم بدقة مكانية (IoU/precision/recall) وراجع نماذج فشل شائعة.</li>
+          </ul>
+          <div class="tip"><b>نصيحة:</b> بيانات قليلة ووسم دقيق أفضل من كثيرة ووسم سيئ.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div style="text-align:center">
+    <a class="back" href="index.html">← رجوع للرئيسية</a>
+  </div>
+</div>
+
+<script>
+  // تبديل المستويات
+  const tabs = document.querySelectorAll('.stage');
+  const levels = document.querySelectorAll('.level');
+  tabs.forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      tabs.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const id = btn.getAttribute('data-target');
+      levels.forEach(L => L.classList.toggle('active', L.id===id));
+      // التمرير لأعلى بداية المحتوى
+      window.scrollTo({top: document.querySelector('.hero').offsetHeight, behavior:'smooth'});
+    });
+  });
+</script>
+
+</body>
+</html>

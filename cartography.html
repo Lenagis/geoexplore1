@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>تصميم الخرائط | GEO Explore</title>
+<link rel="stylesheet" href="css/styles.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0b0f19; --bg2:#111a31; --bg3:#0f1426;
+    --fg:#f5f7ff; --muted:#a9b2c9; --line:#24314d;
+    --brand1:#1ea0ff; --brand2:#6b4dff; --ok:#35d399; --warn:#ffd166;
+    --card:#121a32; --shadow:0 16px 44px rgba(0,0,0,.35); --radius:16px; --wrap:1100px;
+    --grad:linear-gradient(135deg,var(--brand1),var(--brand2));
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:"Cairo",system-ui;
+    background:
+      radial-gradient(1000px 700px at 85% -10%, #6b4dff1c,transparent 60%),
+      radial-gradient(900px 640px at 10% 110%, #1ea0ff12,transparent 65%),
+      var(--bg);
+    color:var(--fg); line-height:1.85; overflow-x:hidden;
+  }
+  a{color:#cfe3ff; text-decoration:none}
+  .wrap{max-width:var(--wrap); margin:0 auto; padding:0 20px}
+
+  .site-header{
+    position:sticky; top:0; z-index:50; backdrop-filter:blur(10px) saturate(130%);
+    background:linear-gradient(180deg, rgba(12,18,34,.92), rgba(12,18,34,.76)); border-bottom:1px solid #ffffff18;
+  }
+  .bar{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 0}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:900}
+  .dot{width:14px; height:14px; border-radius:50%; background:var(--grad)}
+  .name{font-size:1.25rem; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+    padding:10px 16px; border-radius:12px; border:1px solid var(--line); background:#0f172a; color:#fff; font-weight:800; cursor:pointer;
+  }
+  .btn.primary{ background:var(--grad); border:none; color:#081321; box-shadow:var(--shadow) }
+
+  .hero{ padding:34px 0 14px; text-align:center }
+  .hero h1{ margin:6px 0 8px; font-size:clamp(28px,4.8vw,52px); letter-spacing:-.3px }
+  .lead{ max-width:900px; margin:0 auto; color:var(--muted) }
+  .tools{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px }
+  .search{
+    display:flex; align-items:center; gap:10px; background:var(--bg2);
+    padding:10px 12px; border-radius:12px; border:1px solid var(--line); width:min(680px,90%);
+    margin:0 auto;
+  }
+  .search input{ all:unset; flex:1; color:#fff }
+  .mini-tabs{ display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:10px }
+  .chip{ display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; border:1px solid var(--line); background:#0f172a; color:#cfe3ff; font-weight:800; cursor:pointer }
+  .chip.active{ background:var(--grad); color:#0b0f19; border:none }
+
+  .section{ padding:22px 0 40px }
+  .center{ text-align:center }
+  .rule{ width:80px; height:2px; background:linear-gradient(90deg,var(--brand1),transparent); margin:12px auto 20px }
+  .grid{ display:grid; gap:14px; grid-template-columns:1fr }
+  .card{
+    background:linear-gradient(180deg,#0f1831cc,#0b1022cc); border:1px solid #ffffff18; border-radius:var(--radius); padding:18px; box-shadow:var(--shadow)
+  }
+  .card h3{ margin:0 0 6px; text-align:center }
+  .muted{ color:var(--muted) }
+  .cols-2{ display:grid; gap:12px; grid-template-columns: 1fr 1fr }
+  .cols-3{ display:grid; gap:12px; grid-template-columns: repeat(3,1fr) }
+  @media (max-width:900px){ .cols-2,.cols-3{ grid-template-columns:1fr } }
+
+  details.unit{
+    border:1px solid #ffffff14; border-radius:14px; overflow:hidden; background:#0f172a; transition:.2s; margin:10px auto; max-width:960px;
+  }
+  details.unit summary{
+    list-style:none; cursor:pointer; padding:14px; display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center;
+  }
+  details.unit[open]{ border-color:#7ea2ff66 }
+  details.unit .body{ padding:0 14px 14px }
+  .stage{ font-size:.85rem; padding:4px 10px; border:1px solid #2a3d66; border-radius:999px; color:#b7c9f0; background:#111b33 }
+  .hint{
+    background:#0e152a; border:1px solid #1f2d50; border-radius:10px; padding:10px; color:#cfe3ff; margin-top:10px
+  }
+
+  ul.clean{ margin:0; padding-inline-start:18px }
+  .tips{ display:grid; gap:10px }
+  .tip{ background:#0e152a; border:1px solid #1f2d50; border-radius:10px; padding:10px }
+  .kv{ display:grid; gap:8px; grid-template-columns: 1fr 1fr }
+  @media (max-width:700px){ .kv{ grid-template-columns:1fr } }
+  table{ width:100%; border-collapse:collapse; overflow:hidden; border-radius:12px; border:1px solid #ffffff16; margin-top:6px }
+  th,td{ padding:10px; border-bottom:1px solid #ffffff12; vertical-align:top }
+  th{ background:#0f162a; text-align:center }
+  tr:hover td{ background:#0f1526 }
+
+  .footer{ border-top:1px solid #ffffff18; text-align:center; color:var(--muted); padding:20px 0; margin-top:20px }
+</style>
+</head>
+<body>
+
+<div class="site-header">
+  <div class="wrap bar">
+    <div class="brand"><div class="dot"></div><div class="name">GEO Explore</div></div>
+    <div class="actions">
+      <a class="btn" href="index.html">العودة للرئيسية</a>
+      <a class="btn primary" href="#blocks">إلى المحتوى</a>
+    </div>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>تصميم الخرائط</h1>
+    <p class="lead">دليل عملي مبسّط يركّز على الفهم قبل الأدوات: كيف تختار الألوان، تبني الرموز، ترتّب عناصر الصفحة، وتُخرج خريطة واضحة ومقنعة للطباعة والويب.</p>
+    <div class="tools">
+      <div class="search" role="search">
+        <input id="q" placeholder="ابحث هنا: ألوان، رموز، طباعة، تصنيف، وسوم…" />
+        <button id="clear" class="btn">مسح</button>
+      </div>
+    </div>
+    <div class="mini-tabs" id="miniTabs">
+      <button class="chip active" data-tag="all">الكل</button>
+      <button class="chip" data-tag="color">الألوان</button>
+      <button class="chip" data-tag="symbols">الرموز</button>
+      <button class="chip" data-tag="layout">الإخراج</button>
+      <button class="chip" data-tag="thematic">موضوعية</button>
+      <button class="chip" data-tag="label">التوسيم</button>
+      <button class="chip" data-tag="publish">نشر</button>
+    </div>
+  </div>
+</section>
+
+<section id="blocks" class="section">
+  <div class="wrap center">
+    <div class="rule"></div>
+
+    <details class="unit" data-tags="color thematic">
+      <summary><span class="stage">أساسيات</span><b>الألوان: كيف تختار لوحة تعمل مع البيانات</b><span>›</span></summary>
+      <div class="body">
+        <div class="tip">
+          الهدف من اللون هو التوضيح لا التزيين. اختَر سُلّمًا لونيًا يخدم نوع بياناتك:
+        </div>
+        <div class="kv">
+          <div class="card">
+            <h3>أنواع التدرجات</h3>
+            <ul class="clean">
+              <li>متسلسل: من فاتح إلى داكن لبيانات ترتيبيّة (نسبة، كثافة).</li>
+              <li>متباين: لونان يتقابلان حول وسط محايد لقيَم موجبة/سالبة.</li>
+              <li>نوعي: ألوان مختلفة للتمييز بين فئات منفصلة (أنواع استخدامات).</li>
+            </ul>
+            <div class="hint">قاعدة بسيطة: لا تخلط المتسلسل مع النوعي في خريطة واحدة إلا للضرورة.</div>
+          </div>
+          <div class="card">
+            <h3>التباين وإتاحة الوصول</h3>
+            <ul class="clean">
+              <li>تباين النص مع الخلفية ≥ 4.5:1 لقراءة مريحة.</li>
+              <li>اختبر الخريطة بنمط رمادي للتأكد أن الفروق مفهومة بدون لون.</li>
+              <li>تجنّب الاعتماد على اللون وحده؛ أضف اختلافًا في السمك/النمط.</li>
+            </ul>
+            <div class="hint">إن كان اللون وحده لا يوضح الفارق، أضف نمط تعبئة مختلف أو حدًا أو قيمة شفافية.</div>
+          </div>
+        </div>
+        <div class="tips" style="margin-top:10px">
+          <div class="tip"><b>أربع قواعد سريعة:</b> عدد الألوان النوعية من 5 إلى 7 يكفي. اجعل الفاتح للقيم الأقل في المتسلسل. اجعل لون الماء والنبات ثابتًا عبر جميع الخرائط. لا تستخدم الأحمر والأخضر لفئات متقاربة دون نمط مساعد.</div>
+        </div>
+      </div>
+    </details>
+
+    <details class="unit" data-tags="symbols thematic">
+      <summary><span class="stage">تمثيل</span><b>الرموز: نقاط وخطوط ومضلعات بدون ازدحام بصري</b><span>›</span></summary>
+      <div class="body">
+        <div class="cols-2">
+          <div class="card">
+            <h3>نقاط</h3>
+            <ul class="clean">
+              <li>الحجم يعكس الأهمية أو الكمية؛ لا تزد أكثر من ثلاث أحجام.</li>
+              <li>حد خفيف مع تعبئة بسيطة يساعد على الوضوح فوق الطبقات الداكنة.</li>
+              <li>تكدّس النقاط؟ استخدم التجميع أو شفافية 30–60%.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>خطوط</h3>
+            <ul class="clean">
+              <li>العرض للتسلسل الهرمي: شوارع رئيسية أعرض من الفرعية.</li>
+              <li>لون الحدّ يختلف قليلًا عن التعبئة لإظهار المسار.</li>
+              <li>للطرق المزدوجة استخدم خطًا داخليًا أبيض رفيع.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card" style="margin-top:10px">
+          <h3>مضلعات</h3>
+          <ul class="clean">
+            <li>تعبئة هادئة وحد غامق قليلًا يعطي انفصالًا بين الأحياء.</li>
+            <li>لا تجمع بين نمط تعبئة قوي وتدرج لوني؛ اختر أحدهما.</li>
+            <li>للحدود الإدارية المتعددة، استخدم درجات سمك مختلفة بدل ألوان كثيرة.</li>
+          </ul>
+          <div class="hint">إن شعرت أن كل شيء يصرخ في الخريطة، خفّف التشبّع وقلّل عدد القيم البصرية المتزامنة.</div>
+        </div>
+      </div>
+    </details>
+
+    <details class="unit" data-tags="label layout">
+      <summary><span class="stage">نص</span><b>التوسيم: قواعد بسيطة لقراءة أسرع</b><span>›</span></summary>
+      <div class="body">
+        <div class="cols-2">
+          <div class="card">
+            <h3>اختيار الخط</h3>
+            <ul class="clean">
+              <li>خط عربي واضح بدون زخرفة للعناوين والعناصر.</li>
+              <li>حجم النص ثابت لكل فئة؛ العناوين أكبر بنسبة 140–160% من المتن.</li>
+              <li>تباعد خفيف بين الحروف يحسن القراءة على الخلفيات الداكنة.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>موضع التسمية</h3>
+            <ul class="clean">
+              <li>النقاط: أعلى اليمين أو أسفل اليمين مع إزاحة بسيطة.</li>
+              <li>الخطوط: على المسار مع انحناء خفيف، وتكرار كل مسافة مناسبة.</li>
+              <li>المضلعات: في الوسط الهندسي أو على مساحة فارغة داخلها.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hint">لا تستخدم ظلالًا قوية للنص. خط رفيع بلون مغاير مع حافة خارجية بسيطة 1px يكفي غالبًا.</div>
+      </div>
+    </details>
+
+    <details class="unit" data-tags="layout publish">
+      <summary><span class="stage">إخراج</span><b>تخطيط الصفحة: العنوان والمفتاح والمقياس واتجاه الشمال</b><span>›</span></summary>
+      <div class="body">
+        <div class="cols-3">
+          <div class="card">
+            <h3>العنوان والوصف</h3>
+            <ul class="clean">
+              <li>عنوان محدد: ما هو، أين، ومتى.</li>
+              <li>وصف سطرين يشرح مصدر البيانات ونطاقها.</li>
+              <li>اترك مساحة تنفس حول العنوان لا تقل عن 16px.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>المفتاح (Legend)</h3>
+            <ul class="clean">
+              <li>أظهر فقط الطبقات التي تهم القارئ النهائي.</li>
+              <li>رتّب العناصر من الأهم إلى الأقل.</li>
+              <li>احرص أن رموز المفتاح مطابقة تمامًا للخريطة.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>مقياس واتجاه الشمال</h3>
+            <ul class="clean">
+              <li>مقياس بخيارين: رسوم شريطية ومسافة نصية (كم).</li>
+              <li>سهم شمال بسيط دون زخرفة مبالغ فيها.</li>
+              <li>لا تزاحم الزوايا؛ واجعل العناصر متوازنة.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tip" style="margin-top:10px">
+          الطباعة: A4 للتقارير السريعة، A3 للعروض، A1/A0 للبوسترات. اجعل الهوامش 10–15 مم للطابعات المنزلية، و3–5 مم مع علامة قص للمطابع.
+        </div>
+      </div>
+    </details>
+
+    <details class="unit" data-tags="thematic symbols color">
+      <summary><span class="stage">موضوعية</span><b>أنواع الخرائط وتصنيف البيانات بدون تعقيد</b><span>›</span></summary>
+      <div class="body">
+        <table>
+          <thead><tr><th>النوع</th><th>متى أستخدمه</th><th>ملاحظات تصميم</th></tr></thead>
+          <tbody>
+            <tr><td>خرائط Choropleth</td><td>نِسب أو معدلات على مضلعات</td><td>تأكد من توحيد المساحات أو استخدم كثافة لتنقيح الانطباع</td></tr>
+            <tr><td>نِقاط رمزية Graduated</td><td>كميات عند مواقع معينة</td><td>الحجم متناسب مع الجذر التربيعي للقيمة لراحة النظر</td></tr>
+            <tr><td>كثافة Kernel</td><td>تحديد مناطق ساخنة للنقاط</td><td>اختر Bandwidth منطقيًا واستخدم تدرجًا متسلسلًا</td></tr>
+            <tr><td>رموز مصنفة</td><td>فئات منفصلة (نوع استخدام)</td><td>ألوان نوعية ثابتة عبر الخرائط</td></tr>
+          </tbody>
+        </table>
+        <div class="kv" style="margin-top:10px">
+          <div class="card">
+            <h3>طرق التصنيف</h3>
+            <ul class="clean">
+              <li>Natural Breaks: تلتقط الفجوات الطبيعية في البيانات.</li>
+              <li>Quantiles: نفس عدد السجلات بكل فئة، جيد للمقارنة.</li>
+              <li>Equal Interval: سهل الفهم لكنه قد يُخفي التكتلات.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>عدد الفئات</h3>
+            <ul class="clean">
+              <li>بين 5 و7 غالبًا مناسب.</li>
+              <li>قليل جدًا يفقد التفاصيل، كثير جدًا يربك القارئ.</li>
+              <li>أضف ملاحظة قصيرة تشرح طريقة التصنيف إن لزم.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="unit" data-tags="publish layout">
+      <summary><span class="stage">تصدير</span><b>إعدادات التصدير للطباعة والويب</b><span>›</span></summary>
+      <div class="body">
+        <div class="cols-2">
+          <div class="card">
+            <h3>طباعة</h3>
+            <ul class="clean">
+              <li>300 DPI للتقارير، 600 DPI للبوسترات الدقيقة.</li>
+              <li>صيغة PDF أو TIFF للطباعة الاحترافية.</li>
+              <li>أدرج صفحة اعتماد صغيرة: بيانات، تاريخ، إسقاط.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>ويب</h3>
+            <ul class="clean">
+              <li>PNG للخلفية الشفافة، JPEG للخلفيات الكاملة.</li>
+              <li>حجم منطقي: لا تصدّر صورًا أضخم من الحاجة.</li>
+              <li>فكر في العرض على الجوال: النصوص لا تقل عن 12–14px.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hint">قبل النشر: افحص الألوان على شاشتين مختلفتين. إن اختلفت بشكل مزعج، اخفض التشبّع 10–15%.</div>
+      </div>
+    </details>
+
+    <details class="unit" data-tags="layout">
+      <summary><span class="stage">تنظيم</span><b>التسلسل البصري: ما الذي يجب أن يراه القارئ أولًا</b><span>›</span></summary>
+      <div class="body">
+        <div class="tips">
+          <div class="tip">ابدأ بعنوان واضح ثم خريطة لا تغطيها عناصر. المفتاح والتوضيحات حولها وليس فوقها.</div>
+          <div class="tip">استعمل الوزن البصري: أكبر، أغمق، أو أكثر تشبّعًا لما تريد تأكيده.</div>
+          <div class="tip">المناطق غير المهمة: خفّفها شفافية أو لونًا، وابتعد عن الضوضاء.</div>
+        </div>
+      </div>
+    </details>
+
+    <details class="unit" data-tags="color symbols layout">
+      <summary><span class="stage">تحذير</span><b>أخطاء تتكرر كثيرًا وكيف تتجنبها</b><span>›</span></summary>
+      <div class="body">
+        <ul class="clean">
+          <li>ألوان كثيرة بلا معنى: اربط كل لون برسالة محددة.</li>
+          <li>نصوص صغيرة جدًا: إن اضطر القارئ للتقريب، التكبير فشل التصميم.</li>
+          <li>مفتاح غير مطابق للخريطة: حدّثه كل مرة تغيّر الرموز.</li>
+          <li>تصنيف غير مفسّر: سطر واحد يذكر الطريقة يوفّر أسئلة كثيرة.</li>
+        </ul>
+        <div class="hint">اختبار 5 دقائق: اعرض الخريطة لشخص لا يعرف المشروع. اسأله ماذا فهم في 10 ثوانٍ. عدّل بحسب جوابه.</div>
+      </div>
+    </details>
+
+    <details class="unit" data-tags="thematic color symbols layout publish">
+      <summary><span class="stage">اختيار</span><b>دليل سريع: ماذا أختار لأي مهمة؟</b><span>›</span></summary>
+      <div class="body">
+        <table>
+          <thead><tr><th>المهمة</th><th>الأداة</th><th>ملاحظات</th></tr></thead>
+          <tbody>
+            <tr><td>إظهار نسب بطالة على الأحياء</td><td>Choropleth متسلسل</td><td>Natural Breaks، وصف مختصر لمصدر النسبة</td></tr>
+            <tr><td>أماكن الحوادث</td><td>نقاط بحجم متدرّج أو كثافة</td><td>شفافية 40%، وسوم فقط للنقاط المهمة</td></tr>
+            <tr><td>شبكة طرق</td><td>تسلسل سمك ولون هادئ</td><td>أبرز الرئيسية، خفّف الفرعية</td></tr>
+            <tr><td>خريطة تقرير سريع</td><td>A4، 300 DPI</td><td>عنوان واضح ومفتاح مختصر</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <details class="unit" open data-tags="layout publish label color symbols thematic">
+      <summary><span class="stage">قائمة</span><b>قائمة مراجعة قبل الاعتماد النهائي</b><span>›</span></summary>
+      <div class="body">
+        <div class="cols-3">
+          <div class="card">
+            <h3>محتوى</h3>
+            <ul class="clean">
+              <li>عنوان محدد ومكان وزمن.</li>
+              <li>مصدر بيانات واضح.</li>
+              <li>طريقة التصنيف مذكورة إن وجدت.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>تصميم</h3>
+            <ul class="clean">
+              <li>عدد ألوان منطقي.</li>
+              <li>تباين النص مع الخلفية كافٍ.</li>
+              <li>مفتاح يطابق الرموز.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>إخراج</h3>
+            <ul class="clean">
+              <li>دقة مناسبة للطباعة/الويب.</li>
+              <li>هوامش وتوازن في الصفحة.</li>
+              <li>إزالة عناصر تجريبية مخفية.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="hint">إن كانت خانة واحدة غير مؤكدة في هذه القائمة، خذ دقيقتين لمعالجتها. المراجعة السريعة توفر عليك وقتًا لاحقًا.</div>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<div class="footer">© 2025 GEO Explore — قسم تصميم الخرائط. نصوص تعليمية مبسطة.</div>
+
+<script>
+  const q = document.getElementById('q');
+  const clearBtn = document.getElementById('clear');
+  const units = [...document.querySelectorAll('details.unit')];
+
+  function applyFilter(text){
+    const v = (text||'').trim().toLowerCase();
+    units.forEach(d=>{
+      const ok = d.innerText.toLowerCase().includes(v);
+      d.style.display = ok ? '' : 'none';
+      if(ok && v) d.setAttribute('open','open');
+    });
+  }
+  q.addEventListener('input', e=> applyFilter(e.target.value));
+  clearBtn.addEventListener('click', ()=>{ q.value=''; applyFilter(''); });
+
+  const chips = [...document.querySelectorAll('.mini-tabs .chip')];
+  chips.forEach(ch=>{
+    ch.addEventListener('click', ()=>{
+      chips.forEach(c=>c.classList.remove('active'));
+      ch.classList.add('active');
+      const tag = ch.dataset.tag;
+      units.forEach(d=>{
+        if(tag==='all'){ d.style.display=''; return; }
+        const has = (d.dataset.tags||'').split(' ').includes(tag);
+        d.style.display = has ? '' : 'none';
+      });
+      document.querySelectorAll('details.unit[open]').forEach(x=>x.removeAttribute('open'));
+    });
+  });
+
+  window.addEventListener('DOMContentLoaded', ()=>{
+  });
+</script>
+
+</body>
+</html>

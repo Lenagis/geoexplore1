@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الدورات التدريبية | GEO Explore</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin:0; font-family:"Cairo",sans-serif;
+      background:#0b0f19; color:#f5f7ff; line-height:1.7;
+    }
+
+    /* الهيدر */
+    header {
+      display:flex; justify-content:center; align-items:center;
+      padding:20px; background:#141b2f; position:sticky; top:0; z-index:10;
+      box-shadow:0 4px 12px rgba(0,0,0,.4); position:relative;
+    }
+    header h1 {
+      margin:0; font-size:1.9rem; font-weight:900;
+      background:linear-gradient(135deg,#1ea0ff,#6b4dff);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      text-align:center;
+    }
+    .back-btn {
+      position:absolute; right:20px; top:50%; transform:translateY(-50%);
+      padding:8px 16px; border-radius:20px;
+      background:#1c2744; border:1px solid #2a3553;
+      color:#fff; font-weight:700; text-decoration:none;
+    }
+    .back-btn:hover { background:#223152; }
+
+    /* البحث */
+    .search-bar {
+      max-width:600px; margin:25px auto;
+      display:flex; gap:10px;
+    }
+    .search-bar input, .search-bar select {
+      flex:1; padding:12px 14px; border-radius:10px;
+      border:1px solid #24314d; background:#0f172a; color:#fff;
+    }
+
+    /* الشبكة */
+    section {
+      padding:20px; max-width:1200px; margin:auto;
+      display:grid; gap:20px;
+      grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+    }
+
+    /* البطاقة */
+    .card {
+      background:#151d33;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px; padding:18px;
+      display:flex; flex-direction:column; gap:10px;
+      transition:.3s; box-shadow:0 6px 14px rgba(0,0,0,.25);
+    }
+    .card:hover {
+      border-color:#1ea0ff;
+      transform:translateY(-6px);
+      box-shadow:0 0 18px #1ea0ff66;
+    }
+    .card h3 { margin:0; font-size:1rem; line-height:1.5; color:#fff; }
+    .card .meta { font-size:.9rem; color:#a9b2c9; }
+
+    .level {
+      font-size:.8rem; font-weight:700; margin-bottom:6px;
+      display:inline-block; padding:3px 10px; border-radius:8px;
+    }
+    .level.beginner { background:#92bbd7; color:#0b0f19; }
+    .level.intermediate { background:#f2d4a7; color:#1a1300; }
+    .level.advanced { background:#c48791; color:#130000; }
+
+    .btn {
+      margin-top:auto; padding:8px 14px; border-radius:10px;
+      background:linear-gradient(135deg,#1ea0ff,#6b4dff);
+      color:#fff; font-weight:700; text-decoration:none;
+      text-align:center;
+    }
+    .btn:hover { opacity:.9 }
+
+    footer {
+      text-align:center; padding:20px; font-size:.9rem;
+      color:#a9b2c9; border-top:1px solid rgba(255,255,255,0.1);
+      margin-top:30px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1> الدورات التدريبية</h1>
+  <a href="index.html" class="back-btn">الرئيسية</a>
+</header>
+
+<div class="search-bar">
+  <input id="search" type="text" placeholder="ابحث عن دورة أو مزود...">
+  <select id="filter">
+    <option value="all">جميع المستويات</option>
+    <option value="مبتدئ">مبتدئ</option>
+    <option value="متوسط">متوسط</option>
+    <option value="متقدم">متقدم</option>
+    <option value="جميع المستويات">جميع المستويات</option>
+  </select>
+</div>
+
+<section id="courses"></section>
+
+<footer>
+  © 2025 GEO Explore — جميع الحقوق محفوظة.
+</footer>
+
+<script>
+async function loadCourses(){
+  const res = await fetch("courses.json");
+  const data = await res.json();
+  renderCourses(data);
+
+  document.getElementById("search").addEventListener("input", e=>{
+    renderCourses(data, e.target.value, document.getElementById("filter").value);
+  });
+  document.getElementById("filter").addEventListener("change", e=>{
+    renderCourses(data, document.getElementById("search").value, e.target.value);
+  });
+}
+
+function renderCourses(data, search="", level="all"){
+  const container = document.getElementById("courses");
+  container.innerHTML="";
+  const q = search.toLowerCase();
+
+  data.filter(c=>{
+    return ( (level==="all" || c.level===level) &&
+             (c.title.toLowerCase().includes(q) || c.provider.toLowerCase().includes(q)) );
+  }).forEach(c=>{
+    const div=document.createElement("div");
+    div.className="card";
+
+    let lvlClass = "";
+    if(c.level==="مبتدئ") lvlClass="beginner";
+    if(c.level==="متوسط") lvlClass="intermediate";
+    if(c.level==="متقدم") lvlClass="advanced";
+
+    div.innerHTML=`
+      <span class="level ${lvlClass}">${c.level}</span>
+      <h3>${c.title}</h3>
+      <div class="meta">${c.provider}</div>
+      <a href="${c.link}" class="btn" target="_blank">عرض الدورة ↗</a>
+    `;
+    container.appendChild(div);
+  });
+}
+
+loadCourses();
+</script>
+
+</body>
+</html>

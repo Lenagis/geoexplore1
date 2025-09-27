@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> المكتبة الرقمية - GEO Explore</title>
+  <link rel="stylesheet" href="css/styles.css?v=1">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin:0;
+      font-family:"Cairo", sans-serif;
+      background: radial-gradient(circle at top left, #1a1f3c, #0b0f19 70%);
+      color:#f5f7ff;
+      line-height:1.7;
+    }
+
+    header {
+      text-align:center;
+      padding:25px 10px 40px;
+      background:rgba(18,24,43,0.95);
+      position:sticky; top:0; z-index:10;
+      box-shadow:0 4px 12px rgba(0,0,0,.4);
+    }
+    header h1 {
+      margin:0;
+      font-size:2rem;
+      font-weight:900;
+      background:linear-gradient(135deg,#1ea0ff,#6b4dff);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    /* زر الرجوع */
+    .back-home {
+      position:absolute;
+      top:20px; right:20px;
+      background:linear-gradient(135deg,#1ea0ff,#6b4dff);
+      color:#fff;
+      padding:8px 16px;
+      border-radius:25px;
+      font-weight:700;
+      text-decoration:none;
+      font-size:0.9rem;
+      transition:.3s;
+      box-shadow:0 4px 12px rgba(0,0,0,.3);
+    }
+    .back-home:hover {
+      background:linear-gradient(135deg,#6b4dff,#1ea0ff);
+      transform:translateY(-2px);
+    }
+
+    .search-box {
+      margin:20px auto 0;
+      text-align:center;
+    }
+    .search-box input {
+      width:70%; max-width:500px;
+      padding:12px 14px 12px 40px;
+      border-radius:30px;
+      border:none;
+      background:rgba(255,255,255,0.1);
+      color:#fff;
+      font-size:1rem;
+      box-shadow:inset 0 0 8px rgba(255,255,255,0.1);
+      background-image:url('https://cdn-icons-png.flaticon.com/512/622/622669.png');
+      background-size:20px;
+      background-position:12px center;
+      background-repeat:no-repeat;
+    }
+    .search-box input::placeholder { color:#aaa }
+
+    .grid {
+      display:grid;
+      gap:20px;
+      grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+      padding:20px;
+    }
+    .card {
+      background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.1);
+      border-radius:18px;
+      padding:20px;
+      backdrop-filter:blur(12px);
+      box-shadow:0 8px 25px rgba(0,0,0,.3);
+      transition:.3s ease;
+    }
+    .card:hover {
+      transform:translateY(-6px);
+      border-color:#6b4dff;
+      box-shadow:0 10px 30px rgba(107,77,255,.4);
+    }
+    .card h3 {
+      margin:0 0 10px;
+      font-size:1.2rem;
+      background:linear-gradient(135deg,#1ea0ff,#6b4dff);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+    .meta {
+      font-size:0.9rem;
+      color:#a9b2c9;
+      margin-bottom:12px;
+    }
+    .btn-link {
+      display:inline-block;
+      padding:8px 14px;
+      border-radius:20px;
+      font-size:0.85rem;
+      font-weight:700;
+      background:linear-gradient(135deg,#1ea0ff,#6b4dff);
+      color:#fff;
+      text-decoration:none;
+      transition:.3s;
+    }
+    .btn-link:hover { opacity:0.85 }
+
+    .pagination {
+      display:flex;
+      justify-content:center;
+      gap:14px;
+      margin:25px 0;
+    }
+    .pagination button {
+      padding:10px 18px;
+      border:none;
+      border-radius:25px;
+      font-weight:700;
+      cursor:pointer;
+      background:linear-gradient(135deg,#1ea0ff,#6b4dff);
+      color:#fff;
+      transition:.2s;
+    }
+    .pagination button:hover { transform:scale(1.08) }
+    .pagination button:disabled {
+      background:#555;
+      cursor:not-allowed;
+    }
+
+    footer {
+      text-align:center;
+      padding:20px;
+      color:#a9b2c9;
+      border-top:1px solid rgba(255,255,255,0.1);
+      margin-top:30px;
+      font-size:0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back-home">الرئيسية</a>
+  <h1> المكتبة الرقمية</h1>
+  <div class="search-box">
+    <input id="searchInput" type="text" placeholder="🔍 ابحث عن بحث (عنوان، مؤلف، سنة)">
+  </div>
+</header>
+
+<main>
+  <div id="pubsGrid" class="grid"></div>
+
+  <!-- Pagination -->
+  <div class="pagination">
+    <button id="prevBtn">⬅ السابق</button>
+    <button id="nextBtn">التالي ➡</button>
+  </div>
+</main>
+
+<footer>
+  © 2025 GEO Explore — جميع الحقوق محفوظة
+</footer>
+
+<script>
+const perPage = 15;
+let pubs = [], filteredPubs = [], currentPage = 1;
+
+async function loadPubs(){
+  const res = await fetch("publications_filtered.json");
+  pubs = await res.json();
+  filteredPubs = pubs;
+  renderPage(1);
+}
+
+function renderPage(page){
+  currentPage = page;
+  const grid = document.getElementById("pubsGrid");
+  grid.innerHTML = "";
+
+  const start = (page-1) * perPage;
+  const slice = filteredPubs.slice(start, start + perPage);
+
+  if(slice.length === 0){
+    grid.innerHTML = "<p style='grid-column:1/-1;text-align:center'>❌ لا توجد نتائج</p>";
+  }
+
+  slice.forEach(p=>{
+    if(!p.title) return;
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <h3><a href="${p.link}" target="_blank">${p.title}</a></h3>
+      <div class="meta"> ${p.author || "غير معروف"} |  ${p.year || "بدون سنة"} |  ${p.source}</div>
+      <a class="btn-link" href="${p.link}" target="_blank">عرض البحث</a>
+    `;
+    grid.appendChild(card);
+  });
+
+  updateButtons();
+}
+
+function updateButtons(){
+  const totalPages = Math.ceil(filteredPubs.length / perPage);
+  document.getElementById("prevBtn").disabled = (currentPage === 1);
+  document.getElementById("nextBtn").disabled = (currentPage === totalPages);
+}
+
+document.getElementById("prevBtn").addEventListener("click", ()=>{
+  if(currentPage > 1) renderPage(currentPage - 1);
+});
+document.getElementById("nextBtn").addEventListener("click", ()=>{
+  const totalPages = Math.ceil(filteredPubs.length / perPage);
+  if(currentPage < totalPages) renderPage(currentPage + 1);
+});
+
+document.getElementById("searchInput").addEventListener("input", e=>{
+  const q = e.target.value.toLowerCase();
+  filteredPubs = pubs.filter(p=>
+    (p.title && p.title.toLowerCase().includes(q)) ||
+    (p.author && p.author.toLowerCase().includes(q)) ||
+    (p.year && String(p.year).includes(q)) ||
+    (p.source && p.source.toLowerCase().includes(q))
+  );
+  renderPage(1);
+});
+
+loadPubs();
+</script>
+</body>
+</html>
